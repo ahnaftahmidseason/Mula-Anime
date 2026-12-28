@@ -24,7 +24,7 @@
 
 .site-header.scrolled {
   background: rgba(7, 10, 14, 0.88);
-  border-bottom-color: rgba(46, 229, 138, 0.14);
+  border-bottom-color: rgba(var(--accent-rgb), 0.14);
 }
 
 .header-inner {
@@ -47,6 +47,8 @@
   color: #ffffff;
   position: relative;
   user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: transform 0.25s var(--ease-out);
 }
 
@@ -58,13 +60,13 @@
   width: 30px;
   height: 30px;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 10px rgba(46, 229, 138, 0.35));
+  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.35));
   transition: transform 0.35s var(--ease-spring), filter 0.3s ease;
 }
 
 .brand:hover .brand-logo-svg {
   transform: rotate(-8deg) scale(1.08);
-  filter: drop-shadow(0 0 14px rgba(46, 229, 138, 0.65));
+  filter: drop-shadow(0 0 14px rgba(var(--accent-rgb), 0.65));
 }
 
 .brand-name {
@@ -72,6 +74,7 @@
   align-items: flex-start;
   gap: 4px;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .brand-dot {
@@ -81,7 +84,7 @@
   background: var(--emerald);
   margin-top: -1px;
   display: inline-block;
-  box-shadow: 0 0 10px rgba(46, 229, 138, 0.8);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
   animation: dotPulse 3s ease-in-out infinite;
   will-change: transform, opacity;
 }
@@ -149,8 +152,8 @@
   height: 19px;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(46, 229, 138, 0.16);
-  border: 1px solid rgba(46, 229, 138, 0.35);
+  background: rgba(var(--accent-rgb), 0.16);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
   color: var(--emerald-bright);
   display: inline-flex;
   align-items: center;
@@ -181,9 +184,9 @@
 
 .icon-btn:hover {
   color: #ffffff;
-  background: rgba(46, 229, 138, 0.1);
-  border-color: rgba(46, 229, 138, 0.28);
-  box-shadow: 0 0 16px rgba(46, 229, 138, 0.2);
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.28);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.2);
 }
 
 .icon-btn .notif-dot {
@@ -203,14 +206,14 @@
   height: 44px;
   border-radius: 50%;
   padding: 2px;
-  background: linear-gradient(135deg, rgba(46, 229, 138, 0.72), rgba(34, 211, 238, 0.32));
-  box-shadow: 0 0 16px rgba(46, 229, 138, 0.24);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.72), rgba(var(--accent2-rgb), 0.32));
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.24);
   transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
 }
 
 .avatar-btn:hover {
   transform: scale(1.08);
-  box-shadow: 0 0 24px rgba(46, 229, 138, 0.52);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.52);
 }
 
 .avatar-inner {
@@ -264,7 +267,7 @@
   height: 46px;
   border-radius: 50%;
   padding: 2px;
-  background: linear-gradient(135deg, rgba(46, 229, 138, 0.7), rgba(34, 211, 238, 0.3));
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.7), rgba(var(--accent2-rgb), 0.3));
   flex-shrink: 0;
 }
 
@@ -335,7 +338,7 @@
   border-radius: 50%;
   background: var(--emerald);
   margin-top: 2px;
-  box-shadow: 0 0 10px rgba(46, 229, 138, 0.85);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.85);
 }
 
 .section-meta-right {
@@ -359,9 +362,9 @@
 
 .view-all-btn:hover {
   color: var(--emerald-bright);
-  background: rgba(46, 229, 138, 0.08);
-  border-color: rgba(46, 229, 138, 0.26);
-  box-shadow: 0 0 16px rgba(46, 229, 138, 0.16);
+  background: rgba(var(--accent-rgb), 0.08);
+  border-color: rgba(var(--accent-rgb), 0.26);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.16);
 }
 
 .view-all-btn svg {
@@ -471,79 +474,141 @@
 
 @media (max-width: 720px) {
   :root {
-    --nav-height: 62px;
+    --nav-height: 60px;
+  }
+  .site-header {
+    background: rgba(8, 11, 15, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .site-footer {
+    background: #06090c;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .container {
     padding: 0 14px;
   }
   .brand {
-    font-size: 1.14rem;
+    font-size: 1.08rem;
     gap: 8px;
   }
   .brand-logo-svg {
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
   }
   .header-right {
-    gap: 10px;
+    gap: 8px;
   }
   .avatar-btn {
     width: 38px;
     height: 38px;
   }
+  body.player-mobile-ai .header-inner {
+    gap: 8px;
+  }
+  body.player-mobile-ai .brand {
+    font-size: 0.95rem;
+    gap: 6px;
+  }
+  body.player-mobile-ai .brand-logo-svg {
+    width: 22px;
+    height: 22px;
+  }
+  body.player-mobile-ai .header-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  body.player-mobile-ai .back-pill {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  body.player-mobile-ai .avatar-btn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
   .main-nav {
     display: none;
   }
   .hero-zone {
-    padding: 24px 0 20px;
+    padding: 20px 0 18px;
+  }
+  .content-section {
+    margin-top: 16px;
+    margin-bottom: 34px;
+    content-visibility: auto;
+    contain-intrinsic-size: 360px;
+    animation: none;
+  }
+  .section-header {
+    margin-bottom: 14px;
   }
   .section-title {
-    font-size: 1.3rem;
+    font-size: 1.22rem;
   }
   .anime-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
+    gap: 14px 11px;
   }
   .continue-grid {
     grid-template-columns: 1fr;
   }
   .main-content {
-    padding-bottom: 126px;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Mobile Floating Bottom Nav */
+  /* Mobile Floating Bottom Nav with Unmistakable Center Mula AI Action Button */
   .mobile-nav {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
     position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 14px;
-    z-index: 70;
-    background: rgba(12, 17, 23, 0.88);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(46, 229, 138, 0.24);
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 86;
+    background: rgba(10, 15, 21, 0.97);
+    border: 1px solid rgba(var(--accent-rgb), 0.32);
     border-radius: 20px;
-    padding: 8px 10px;
-    justify-content: space-around;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 24px rgba(46, 229, 138, 0.14);
+    padding: 6px 6px;
+    gap: 2px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 20px rgba(var(--accent-rgb), 0.14);
   }
 
   .mobile-nav-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
-    font-size: 0.72rem;
-    font-weight: 500;
+    font-size: 0.68rem;
+    font-weight: 600;
     color: var(--text-secondary);
-    padding: 5px 12px;
-    border-radius: 12px;
-    transition: all 0.2s ease;
+    padding: 6px 2px;
+    border-radius: 13px;
+    transition: color 0.16s ease, background-color 0.16s ease;
   }
 
   .mobile-nav-btn.active {
     color: var(--emerald-bright);
-    background: rgba(46, 229, 138, 0.12);
+    background: rgba(var(--accent-rgb), 0.13);
+  }
+
+  /* Center Glowing Mula AI Tab on Mobile — Always 100% Clear & 1-Thumb Reachable! */
+  .mobile-nav-btn.mobile-ai-btn {
+    color: var(--btn-ink);
+    background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+    box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.45);
+    padding: 7px 4px;
+    font-weight: 700;
+  }
+
+  .mobile-nav-btn.mobile-ai-btn.open {
+    box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.72);
+    transform: scale(0.97);
   }
 }

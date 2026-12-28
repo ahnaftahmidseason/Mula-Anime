@@ -471,8 +471,7 @@ export function initMulaAI({ onSelectAnime } = {}) {
         `;
         card.addEventListener('click', () => {
           if (onSelectAnime) {
-            drawer.classList.add('hidden');
-            fab.classList.remove('open');
+            setDrawerOpen(false);
             onSelectAnime(anime);
           } else {
             window.location.href = `./player.html?id=${encodeURIComponent(anime.id)}&ep=1`;
@@ -730,20 +729,41 @@ export function initMulaAI({ onSelectAnime } = {}) {
     };
   }
 
-  // Toggle Drawer
-  fab.addEventListener('click', () => {
-    const opening = drawer.classList.contains('hidden');
-    drawer.classList.toggle('hidden');
+  // Toggle Drawer (shared by Desktop FAB + Mobile Nav Center Button + Player Header Button)
+  function setDrawerOpen(opening) {
+    drawer.classList.toggle('hidden', !opening);
     fab.classList.toggle('open', opening);
+    document.body.classList.toggle('mula-ai-open', opening);
+    document.querySelectorAll('[data-open-mula-ai]').forEach((btn) => {
+      btn.classList.toggle('open', opening);
+    });
     if (opening) {
       if (!messagesEl.children.length) renderWelcome();
-      setTimeout(() => inputEl.focus(), 60);
+      setTimeout(() => inputEl.focus(), 80);
+    }
+  }
+
+  fab.addEventListener('click', () => {
+    setDrawerOpen(drawer.classList.contains('hidden'));
+  });
+
+  // Delegated listener guarantees mobile triggers always work even across dynamic renders
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest?.('[data-open-mula-ai]');
+    if (!trigger) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setDrawerOpen(drawer.classList.contains('hidden'));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
+      setDrawerOpen(false);
     }
   });
 
   drawer.querySelector('#mula-ai-close').addEventListener('click', () => {
-    drawer.classList.add('hidden');
-    fab.classList.remove('open');
+    setDrawerOpen(false);
   });
 
   drawer.querySelector('#mula-ai-clear').addEventListener('click', () => {

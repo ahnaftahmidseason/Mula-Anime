@@ -18,9 +18,9 @@
   position: relative;
   border-radius: 22px;
   background: rgba(12, 17, 23, 0.88);
-  border: 1px solid rgba(46, 229, 138, 0.24);
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
   overflow: hidden;
-  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.68), 0 0 42px rgba(46, 229, 138, 0.1);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.68), 0 0 42px rgba(var(--accent-rgb), 0.1);
 }
 
 .video-viewport {
@@ -105,18 +105,18 @@
   width: 74px;
   height: 74px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #52f7a6 0%, #1ec973 100%);
-  color: #031c0f;
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  color: var(--btn-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 38px rgba(46, 229, 138, 0.58), 0 12px 30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 38px rgba(var(--accent-rgb), 0.58), 0 12px 30px rgba(0, 0, 0, 0.6);
   transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
 }
 
 .cinema-cover:hover .cinema-big-play {
   transform: scale(1.1);
-  box-shadow: 0 0 50px rgba(46, 229, 138, 0.78), 0 14px 36px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 50px rgba(var(--accent-rgb), 0.78), 0 14px 36px rgba(0, 0, 0, 0.7);
 }
 
 .cinema-cover-title {
@@ -136,7 +136,7 @@
   padding: 4px 12px;
   border-radius: 999px;
   background: rgba(6, 18, 14, 0.76);
-  border: 1px solid rgba(46, 229, 138, 0.4);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
 }
 
 /* Top Episode Title Strip inside Cinema Player (auto-hides during play) */
@@ -160,6 +160,13 @@
 .cinema-shell.show-hud .cinema-top-bar,
 .cinema-shell.paused .cinema-top-bar {
   opacity: 1;
+}
+
+/* While the pre-play cover overlay is active, hide top bar & bottom controls so nothing overlaps */
+.cinema-shell.has-cover .cinema-top-bar,
+.cinema-shell.has-cover .cinema-hud {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .cinema-ep-heading {
@@ -231,8 +238,8 @@
   top: 0;
   bottom: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #22c975, #52f7a6);
-  box-shadow: 0 0 12px rgba(46, 229, 138, 0.65);
+  background: linear-gradient(90deg, var(--emerald-mid), var(--emerald-bright));
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.65);
   width: 0%;
 }
 
@@ -282,7 +289,7 @@
 }
 
 .cinema-btn:hover {
-  background: rgba(46, 229, 138, 0.18);
+  background: rgba(var(--accent-rgb), 0.18);
   color: var(--emerald-bright);
 }
 
@@ -292,6 +299,8 @@
   color: #cbd7e6;
   font-variant-numeric: tabular-nums;
   padding: 0 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .cinema-vol-slider {
@@ -309,8 +318,8 @@
   padding: 12px 16px;
   border-radius: 14px;
   background: rgba(10, 16, 22, 0.94);
-  border: 1px solid rgba(46, 229, 138, 0.55);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 24px rgba(46, 229, 138, 0.25);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 24px rgba(var(--accent-rgb), 0.25);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -321,9 +330,44 @@
   .cinema-vol-slider {
     display: none;
   }
+  .cinema-cover {
+    padding: 14px;
+  }
   .cinema-big-play {
-    width: 60px;
-    height: 60px;
+    width: 54px;
+    height: 54px;
+  }
+  .cinema-cover-title {
+    margin-top: 10px;
+    font-size: 0.94rem;
+    max-width: 92%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cinema-cover-sub {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+  }
+  .cinema-hud {
+    padding: 18px 10px 8px;
+  }
+  .cinema-controls-row {
+    gap: 4px;
+  }
+  .cinema-ctrl-group {
+    gap: 2px;
+  }
+  .cinema-btn {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 5px;
+    font-size: 0.72rem;
+  }
+  .cinema-time {
+    font-size: 0.69rem;
+    padding: 0 2px;
   }
 }
 
@@ -337,7 +381,7 @@
   text-align: center;
   padding: 28px;
   background:
-    radial-gradient(circle at 50% 40%, rgba(46, 229, 138, 0.14), transparent 62%),
+    radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb), 0.14), transparent 62%),
     #070a0e;
 }
 
@@ -384,14 +428,14 @@
 
 .source-tab:hover {
   color: #ffffff;
-  border-color: rgba(46, 229, 138, 0.45);
+  border-color: rgba(var(--accent-rgb), 0.45);
 }
 
 .source-tab.active {
-  color: #031d10;
+  color: var(--btn-ink);
   background: var(--emerald);
   border-color: var(--emerald-bright);
-  box-shadow: 0 0 18px rgba(46, 229, 138, 0.45);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
 }
 
 .player-quick-btns {
@@ -417,8 +461,8 @@
 
 .mini-btn:hover {
   color: var(--emerald-bright);
-  border-color: rgba(46, 229, 138, 0.4);
-  background: rgba(46, 229, 138, 0.1);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.1);
 }
 
 .mini-btn:disabled {
@@ -435,7 +479,7 @@
   justify-content: space-between;
   gap: 12px;
   background: rgba(15, 23, 30, 0.88);
-  border-top: 1px solid rgba(46, 229, 138, 0.16);
+  border-top: 1px solid rgba(var(--accent-rgb), 0.16);
 }
 
 .audio-group {
@@ -470,15 +514,15 @@
 
 .audio-pill:hover {
   color: #ffffff;
-  border-color: rgba(46, 229, 138, 0.45);
-  background: rgba(46, 229, 138, 0.1);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.1);
 }
 
 .audio-pill.active {
-  color: #031c0f;
-  background: linear-gradient(135deg, #4ef5a3, #20ce76);
-  border-color: #6dfbb4;
-  box-shadow: 0 0 16px rgba(46, 229, 138, 0.38);
+  color: var(--btn-ink);
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  border-color: var(--emerald-bright);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.38);
 }
 
 .sub-toggle-btn {
@@ -497,9 +541,9 @@
 
 .sub-toggle-btn.on {
   color: var(--emerald-bright);
-  background: rgba(46, 229, 138, 0.14);
-  border-color: rgba(46, 229, 138, 0.52);
-  box-shadow: 0 0 14px rgba(46, 229, 138, 0.22);
+  background: rgba(var(--accent-rgb), 0.14);
+  border-color: rgba(var(--accent-rgb), 0.52);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.22);
 }
 
 .sub-toggle-btn:hover {
@@ -523,8 +567,8 @@
 /* Custom Stream URL Loader (Future-Ready Panel) */
 .custom-stream-bar {
   padding: 14px 20px;
-  background: rgba(46, 229, 138, 0.04);
-  border-top: 1px solid rgba(46, 229, 138, 0.14);
+  background: rgba(var(--accent-rgb), 0.04);
+  border-top: 1px solid rgba(var(--accent-rgb), 0.14);
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -538,7 +582,7 @@
   padding: 0 14px;
   border-radius: 10px;
   background: rgba(8, 12, 16, 0.85);
-  border: 1px solid rgba(46, 229, 138, 0.28);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
   color: #ffffff;
   font-size: 0.84rem;
   outline: none;
@@ -546,7 +590,7 @@
 
 .custom-stream-input:focus {
   border-color: var(--emerald);
-  box-shadow: 0 0 14px rgba(46, 229, 138, 0.22);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.22);
 }
 
 /* Anime Details Box Under Player */
@@ -566,7 +610,7 @@
   border-radius: 14px;
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid rgba(46, 229, 138, 0.3);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
 }
 
 .watch-title {
@@ -586,7 +630,7 @@
 .episodes-panel {
   border-radius: 22px;
   background: rgba(13, 19, 26, 0.86);
-  border: 1px solid rgba(46, 229, 138, 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
   padding: 18px;
   position: sticky;
   top: calc(var(--nav-height) + 18px);
@@ -617,7 +661,7 @@
   display: inline-flex;
   align-items: center;
   background: rgba(8, 12, 17, 0.9);
-  border: 1px solid rgba(46, 229, 138, 0.34);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
   border-radius: 999px;
   padding: 2px 3px 2px 10px;
   gap: 4px;
@@ -626,7 +670,7 @@
 
 .ep-jump-form:focus-within {
   border-color: var(--emerald);
-  box-shadow: 0 0 14px rgba(46, 229, 138, 0.28);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
 }
 
 .ep-jump-input {
@@ -655,8 +699,8 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #4ef5a3, #20ce76);
-  color: #031c0f;
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  color: var(--btn-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -769,26 +813,26 @@ body.lights-off .app-shell {
 body.lights-off .stage-card {
   position: relative;
   z-index: 75;
-  box-shadow: 0 0 80px rgba(46, 229, 138, 0.22);
+  box-shadow: 0 0 80px rgba(var(--accent-rgb), 0.22);
 }
 
 .ep-btn:hover {
   color: #ffffff;
-  border-color: rgba(46, 229, 138, 0.48);
-  background: rgba(46, 229, 138, 0.12);
+  border-color: rgba(var(--accent-rgb), 0.48);
+  background: rgba(var(--accent-rgb), 0.12);
 }
 
 .ep-btn.watched {
   color: var(--emerald-bright);
-  border-color: rgba(46, 229, 138, 0.24);
-  background: rgba(46, 229, 138, 0.07);
+  border-color: rgba(var(--accent-rgb), 0.24);
+  background: rgba(var(--accent-rgb), 0.07);
 }
 
 .ep-btn.active {
-  color: #031d10;
-  background: linear-gradient(135deg, #4ef5a3, #20ce76);
-  border-color: #6dfbb4;
-  box-shadow: 0 0 18px rgba(46, 229, 138, 0.45);
+  color: var(--btn-ink);
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  border-color: var(--emerald-bright);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
 }
 
 @media (max-width: 1020px) {

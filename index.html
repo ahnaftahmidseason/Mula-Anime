@@ -6,7 +6,16 @@
   <title>Mula Anime — Discover &amp; Stream Anime</title>
   <meta name="description" content="Mula Anime — Sleek, fast, serverless anime discovery &amp; watch hub built for GitHub Pages." />
   <meta name="theme-color" content="#070a0d" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23070a0d'/%3E%3Cpath d='M18 11c0-4 2.5-7 6-7-1 3.5-2.5 5.5-5 7z' fill='%232ee58a'/%3E%3Cpath d='M17 11c-2.5-2.5-5-3-6.5-2.5 1.5 2.5 3.5 3.5 5.8 4z' fill='%2316b96a'/%3E%3Cpath d='M19 11c2.5-2 5.5-2 7-1-1.8 2.2-4 3-6.5 3z' fill='%235ef5a8'/%3E%3Cpath d='M18 11c5 0 8 4.2 6.8 9.8C23.6 25.8 20.4 30.2 18 33c-2.4-2.8-5.6-7.2-6.8-12.2C10 15.2 13 11 18 11z' fill='%23f4f9f6'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Zero-Flash Saved Theme Loader -->
+  <script>
+    try {
+      const p = JSON.parse(localStorage.getItem('mula_anime_prefs_v1') || '{}');
+      if (p.colorTheme) document.documentElement.setAttribute('data-theme', p.colorTheme);
+    } catch {}
+  </script>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,13 +23,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <!-- Styles -->
-  <link rel="stylesheet" href="./css/theme.css" />
-  <link rel="stylesheet" href="./css/layout.css" />
-  <link rel="stylesheet" href="./css/components.css" />
-  <link rel="stylesheet" href="./css/mula-ai.css" />
+  <link rel="stylesheet" href="./css/theme.css?v=2.2" />
+  <link rel="stylesheet" href="./css/layout.css?v=2.2" />
+  <link rel="stylesheet" href="./css/components.css?v=2.2" />
+  <link rel="stylesheet" href="./css/mula-ai.css?v=2.2" />
 </head>
 <body class="has-mobile-nav">
-  <!-- Atmospheric Dark Space & Ambient Emerald Aurora -->
+  <!-- Atmospheric Dark Space & Ambient Theme Aurora -->
   <div class="ambient-backdrop" aria-hidden="true">
     <div class="ambient-orb ambient-orb-1"></div>
     <div class="ambient-orb ambient-orb-2"></div>
@@ -42,6 +51,7 @@
             <a href="#home" class="nav-link active" data-nav="home">Home</a>
             <a href="#series" class="nav-link" data-nav="series">Series</a>
             <a href="#movies" class="nav-link" data-nav="movies">Movies</a>
+            <a href="#top-rated" class="nav-link" data-nav="topRated">Top Rated</a>
             <a href="#watchlist" class="nav-link" data-nav="watchlist">
               <span>Watchlist</span>
               <span class="nav-badge hidden" id="watchlist-badge">0</span>
@@ -57,14 +67,8 @@
               <span class="notif-dot" aria-hidden="true"></span>
             </button>
 
-            <button type="button" class="avatar-btn" id="profile-btn" aria-label="Profile and Settings" title="Profile &amp; FX Settings">
-              <span class="avatar-inner">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="9" r="3.8" fill="#f6c7a8"/>
-                  <path d="M6.2 19.8c1-3.4 3.4-5.2 5.8-5.2s4.8 1.8 5.8 5.2" fill="#e96f5a"/>
-                  <path d="M8.3 8.2c.4-2.5 2.1-3.8 3.9-3.8 2 0 3.5 1.3 3.8 3.6-.9-.9-2.2-1.3-3.8-1.3-1.6 0-2.9.5-3.9 1.5z" fill="#18212b"/>
-                </svg>
-              </span>
+            <button type="button" class="avatar-btn" id="profile-btn" aria-label="Profile, Themes and Cursors" title="Profile, Color Themes &amp; Cursors">
+              <span class="avatar-inner"></span>
               <span class="avatar-online" aria-hidden="true"></span>
             </button>
 
@@ -77,7 +81,7 @@
               <div id="notif-list"></div>
             </div>
 
-            <!-- Profile Popover -->
+            <!-- Profile Popover (Themes + Cursors + Stats + Backup) -->
             <div class="popover-panel hidden" id="profile-popover" role="region" aria-label="User profile"></div>
           </div>
         </div>
@@ -86,7 +90,7 @@
 
     <main class="main-content">
       <div class="container">
-        <!-- Hero Search + Glowing Popular Categories -->
+        <!-- Hero Search + Multi-Category Filter + Glowing Popular Categories -->
         <section class="hero-zone" aria-label="Search and Categories">
           <div class="search-wrapper">
             <div class="search-box">
@@ -98,7 +102,7 @@
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Search anime, movies, or genres..."
+                placeholder="Search anime, movies, or combine categories..."
                 autocomplete="off"
                 aria-label="Search anime, movies, or genres"
               />
@@ -114,8 +118,89 @@
                   <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
                 </svg>
               </button>
+              <button type="button" class="filter-trigger-btn" id="custom-filter-btn" title="Combine multiple categories, episode counts, rating &amp; format" aria-expanded="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6"></line>
+                  <line x1="7" y1="12" x2="17" y2="12"></line>
+                  <line x1="10" y1="18" x2="14" y2="18"></line>
+                </svg>
+                <span class="filter-label-text">Filters</span>
+                <span class="filter-count-dot hidden" id="filter-count-dot">0</span>
+              </button>
             </div>
             <div class="search-dropdown hidden" id="search-dropdown"></div>
+          </div>
+
+          <!-- Collapsible Multi-Category Custom Search & Filter Builder -->
+          <div class="custom-filter-panel hidden" id="custom-filter-panel" role="region" aria-label="Custom Multi-Category Filter">
+            <div class="cf-header">
+              <div class="cf-title">
+                <span class="section-dot"></span>
+                <span>Custom Multi-Category Search</span>
+              </div>
+              <button type="button" class="mini-btn" id="cf-close-btn">Close</button>
+            </div>
+
+            <div class="cf-block">
+              <div class="cf-label">
+                <span>Categories (Select Multiple Together)</span>
+                <span style="color: var(--emerald-bright);" id="cf-genre-count">0 selected</span>
+              </div>
+              <div class="cf-pills" id="cf-genre-pills"></div>
+            </div>
+
+            <div class="cf-block">
+              <div class="cf-label">
+                <span>Episode Length (10 Ep → 1000+ Ep)</span>
+                <span style="color: var(--text-secondary);">Quick range or custom min/max</span>
+              </div>
+              <div class="cf-pills" id="cf-ep-pills"></div>
+            </div>
+
+            <div class="cf-controls-row">
+              <div>
+                <div class="cf-label">Format</div>
+                <select class="cf-select" id="cf-format">
+                  <option value="">Any Format</option>
+                  <option value="TV">TV Series</option>
+                  <option value="MOVIE">Movie</option>
+                  <option value="OVA">OVA</option>
+                  <option value="ONA">ONA</option>
+                </select>
+              </div>
+              <div>
+                <div class="cf-label">Status</div>
+                <select class="cf-select" id="cf-status">
+                  <option value="">Any Status</option>
+                  <option value="RELEASING">Currently Airing</option>
+                  <option value="FINISHED">Completed</option>
+                  <option value="NOT_YET_RELEASED">Upcoming</option>
+                </select>
+              </div>
+              <div>
+                <div class="cf-label">Min Rating</div>
+                <select class="cf-select" id="cf-score">
+                  <option value="">Any Rating</option>
+                  <option value="70">★ 7.0+</option>
+                  <option value="75">★ 7.5+</option>
+                  <option value="80">★ 8.0+</option>
+                  <option value="85">★ 8.5+</option>
+                </select>
+              </div>
+              <div>
+                <div class="cf-label">Custom Ep Min–Max</div>
+                <div class="cf-ep-custom">
+                  <input type="number" min="1" max="2000" class="cf-num-input" id="cf-ep-min" placeholder="Min" aria-label="Min episodes" />
+                  <span style="color: var(--text-muted);">–</span>
+                  <input type="number" min="1" max="3000" class="cf-num-input" id="cf-ep-max" placeholder="Max" aria-label="Max episodes" />
+                </div>
+              </div>
+            </div>
+
+            <div class="cf-footer">
+              <button type="button" class="btn-secondary" id="cf-reset-btn" style="padding: 8px 16px; font-size: 0.84rem;">Reset All</button>
+              <button type="button" class="btn-primary" id="cf-apply-btn" style="padding: 9px 22px; font-size: 0.86rem;">Apply Custom Search</button>
+            </div>
           </div>
 
           <div class="categories-block">
@@ -134,7 +219,7 @@
             <div class="continue-grid" id="continue-grid"></div>
           </section>
 
-          <!-- Trending Anime (Primary 5-Column Showcase matching Mockup) -->
+          <!-- Trending Anime -->
           <section class="content-section">
             <div class="section-header">
               <h2 class="section-title">Trending Anime<span class="section-dot"></span></h2>
@@ -146,7 +231,7 @@
             <div class="anime-grid" id="trending-grid"></div>
           </section>
 
-          <!-- Official Free Full Episodes (JP Sub / EN Dub / HI Dub) -->
+          <!-- Official Free Full Episodes -->
           <section class="content-section hidden" id="free-watch-section">
             <div class="section-header">
               <h2 class="section-title">Watch Free Full Episodes<span class="section-dot"></span></h2>
@@ -156,6 +241,18 @@
               </button>
             </div>
             <div class="anime-grid" id="free-watch-grid"></div>
+          </section>
+
+          <!-- Browse by Episode Length (10 Ep -> 1000+ Ep) -->
+          <section class="content-section" id="ep-length-section">
+            <div class="section-header">
+              <h2 class="section-title">Browse by Episode Length<span class="section-dot"></span></h2>
+              <button type="button" class="view-all-btn" data-view-all="episodes">
+                <span>Explore All</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="ep-buckets-strip" id="home-ep-buckets"></div>
           </section>
 
           <!-- Currently Airing -->
@@ -175,7 +272,7 @@
             <div class="section-header">
               <h2 class="section-title">Top Rated<span class="section-dot"></span></h2>
               <button type="button" class="view-all-btn" data-view-all="topRated">
-                <span>View All</span>
+                <span>Top Rated Hub</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
             </div>
@@ -195,7 +292,7 @@
           </section>
         </div>
 
-        <!-- Filtered / Category / Series / Movies / Search / Watchlist View -->
+        <!-- Filtered / Category / Top Rated Hub / Episode Explorer / Search / Watchlist View -->
         <section class="content-section hidden" id="browse-section">
           <div class="browse-bar">
             <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
@@ -206,7 +303,7 @@
               <h2 class="section-title" id="browse-title">Browse<span class="section-dot"></span></h2>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
               <button type="button" class="back-pill hidden" id="watchlist-pick-btn">
                 <span>🎲 Pick One For Me</span>
               </button>
@@ -218,6 +315,27 @@
               </select>
             </div>
           </div>
+
+          <!-- Top Rated Hub Controls (All / Top Series / Top Movies + Category Chips) -->
+          <div class="hub-toolbar hidden" id="top-rated-hub-bar">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <div class="segmented-tabs" id="top-format-tabs" role="tablist">
+                <button type="button" class="seg-btn active" data-top-format="">All</button>
+                <button type="button" class="seg-btn" data-top-format="TV">Top Series (TV)</button>
+                <button type="button" class="seg-btn" data-top-format="MOVIE">Top Movies</button>
+              </div>
+              <span style="font-size: 0.78rem; color: var(--text-secondary);">Ranked strictly by highest AniList score</span>
+            </div>
+            <div class="cf-pills" id="top-genre-pills"></div>
+          </div>
+
+          <!-- Episode Length Explorer Bar (10 Ep -> 1000+ Ep quick switching inside Browse view) -->
+          <div class="hub-toolbar hidden" id="ep-explorer-bar">
+            <div class="ep-buckets-strip" id="browse-ep-buckets"></div>
+          </div>
+
+          <!-- Active Multi-Filter Chips Bar -->
+          <div class="active-filters-bar hidden" id="active-filters-bar"></div>
 
           <div class="anime-grid" id="browse-grid"></div>
           <div class="pagination" id="browse-pagination"></div>
@@ -241,33 +359,38 @@
           <a href="./index.html" class="footer-link">Home</a>
           <a href="#series" class="footer-link" data-nav="series">Series</a>
           <a href="#movies" class="footer-link" data-nav="movies">Movies</a>
+          <a href="#top-rated" class="footer-link" data-nav="topRated">Top Rated</a>
           <a href="#watchlist" class="footer-link" data-nav="watchlist">Watchlist</a>
           <a href="./admin.html" class="footer-link">Episode Manager</a>
         </div>
       </div>
     </footer>
 
-    <!-- Mobile Bottom Floating Navigation -->
+    <!-- Mobile Bottom Floating Navigation (with Clear Center Mula AI Button!) -->
     <nav class="mobile-nav" aria-label="Mobile Navigation">
       <button type="button" class="mobile-nav-btn active" data-mobile-nav="home">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
         <span>Home</span>
       </button>
-      <button type="button" class="mobile-nav-btn" data-mobile-nav="series">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="15" rx="2"/><path d="M8 21h8"/></svg>
-        <span>Series</span>
+      <button type="button" class="mobile-nav-btn" data-mobile-nav="topRated">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Top</span>
       </button>
-      <button type="button" class="mobile-nav-btn" data-mobile-nav="movies">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>
-        <span>Movies</span>
+      <button type="button" class="mobile-nav-btn mobile-ai-btn" id="mobile-mula-ai-btn" data-open-mula-ai aria-label="Open Mula AI">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2z"/></svg>
+        <span>Mula AI</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-mobile-nav="episodes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+        <span>Episodes</span>
       </button>
       <button type="button" class="mobile-nav-btn" data-mobile-nav="watchlist">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
         <span>List</span>
       </button>
     </nav>
   </div>
 
-  <script type="module" src="./js/home.js"></script>
+  <script type="module" src="./js/home.js?v=2.2"></script>
 </body>
 </html>

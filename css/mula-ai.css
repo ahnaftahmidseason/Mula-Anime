@@ -6,7 +6,7 @@
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: 85;
+  z-index: 950;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -15,7 +15,7 @@
   background: rgba(10, 16, 22, 0.9);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(46, 229, 138, 0.45);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
   color: #f3f7fb;
   font-family: var(--font-display);
   font-size: 0.78rem;
@@ -23,7 +23,7 @@
   letter-spacing: 0.01em;
   box-shadow:
     0 8px 22px rgba(0, 0, 0, 0.55),
-    0 0 16px rgba(46, 229, 138, 0.2);
+    0 0 16px rgba(var(--accent-rgb), 0.2);
   transition: transform 0.22s var(--ease-out), border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.2s ease;
 }
 
@@ -32,7 +32,7 @@
   border-color: var(--emerald-bright);
   box-shadow:
     0 12px 28px rgba(0, 0, 0, 0.65),
-    0 0 24px rgba(46, 229, 138, 0.38);
+    0 0 24px rgba(var(--accent-rgb), 0.38);
 }
 
 .mula-ai-fab.open {
@@ -44,13 +44,13 @@
   width: 21px;
   height: 21px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #4ef5a3 0%, #19ba69 100%);
-  color: #041b0f;
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  color: var(--btn-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(46, 229, 138, 0.45);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.45);
 }
 
 .mula-ai-head .mula-ai-emblem {
@@ -67,7 +67,9 @@
   max-width: calc(100vw - 24px);
   height: 540px;
   max-height: calc(100vh - 96px);
-  z-index: 90;
+  z-index: 9999;
+  transform: translateZ(0);
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -77,8 +79,8 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(46, 229, 138, 0.18),
-    0 0 42px rgba(46, 229, 138, 0.1);
+    0 0 0 1px rgba(var(--accent-rgb), 0.18),
+    0 0 42px rgba(var(--accent-rgb), 0.1);
   overflow: hidden;
   animation: modalPop 0.22s var(--ease-out);
 }
@@ -118,8 +120,8 @@
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(46, 229, 138, 0.12);
-  border: 1px solid rgba(46, 229, 138, 0.3);
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
   color: var(--emerald-bright);
 }
 
@@ -201,11 +203,11 @@
 }
 
 .ai-msg.user .ai-bubble {
-  background: linear-gradient(135deg, #2be387 0%, #1cb969 100%);
-  color: #031a0e;
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  color: var(--btn-ink);
   font-weight: 600;
   border-bottom-right-radius: 4px;
-  box-shadow: 0 4px 16px rgba(46, 229, 138, 0.2);
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.2);
 }
 
 .ai-msg.bot .ai-bubble {
@@ -255,8 +257,8 @@
 
 .ai-chip:hover {
   color: var(--emerald-bright);
-  background: rgba(46, 229, 138, 0.1);
-  border-color: rgba(46, 229, 138, 0.4);
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.4);
 }
 
 /* Executive-Grade Result Cards inside Chat */
@@ -282,7 +284,7 @@
 
 .ai-anime-card:hover {
   background: rgba(20, 30, 36, 0.98);
-  border-color: rgba(46, 229, 138, 0.48);
+  border-color: rgba(var(--accent-rgb), 0.48);
   transform: translateX(2px);
 }
 
@@ -328,8 +330,8 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(46, 229, 138, 0.1);
-  border: 1px solid rgba(46, 229, 138, 0.25);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
   color: var(--emerald-bright);
   display: inline-flex;
   align-items: center;
@@ -340,7 +342,7 @@
 
 .ai-anime-card:hover .ai-anime-arrow {
   background: var(--emerald);
-  color: #031a0e;
+  color: var(--btn-ink);
 }
 
 /* Composer Input Area */
@@ -371,21 +373,21 @@
 }
 
 .mula-ai-input:focus {
-  border-color: rgba(46, 229, 138, 0.55);
-  box-shadow: 0 0 0 3px rgba(46, 229, 138, 0.12);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
 }
 
 .mula-ai-send {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #4ef5a3, #20ce76);
-  color: #031a0e;
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  color: var(--btn-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 16px rgba(46, 229, 138, 0.28);
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.28);
   transition: transform 0.18s var(--ease-out), filter 0.18s ease;
 }
 
@@ -399,27 +401,74 @@
   cursor: not-allowed;
 }
 
+/* Mobile Header Mula AI Trigger (used on player.html on phones) */
+.mobile-header-ai-btn {
+  display: none;
+}
+
 @media (max-width: 720px) {
-  .mula-ai-fab {
-    right: 14px;
-    bottom: 16px;
-    padding: 6px 11px 6px 7px;
-    font-size: 0.75rem;
-  }
+  /* On phone homepage, Mula AI lives prominently in the center of the Bottom Nav bar */
   body.has-mobile-nav .mula-ai-fab {
-    bottom: 84px;
+    display: none !important;
   }
+
+  /* On phone player page, show crisp Mula AI pill right in the header & hide overlapping FAB */
+  body.player-mobile-ai .mula-ai-fab {
+    display: none !important;
+  }
+
+  .mobile-header-ai-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: var(--btn-ink);
+    background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.38);
+  }
+
+  /* Prevent cross-origin video iframes from punching through Mula AI on mobile */
+  body.mula-ai-open .cinema-yt-wrap {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    clip-path: inset(100%);
+  }
+
   .mula-ai-drawer {
+    background: #0a0f15;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     right: 10px;
     left: 10px;
-    bottom: 62px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
-    height: 66vh;
-    max-height: calc(100vh - 108px);
+    height: 70dvh;
+    max-height: calc(100dvh - 86px);
   }
+
+  body.player-mobile-ai .mula-ai-drawer {
+    top: 68px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+    max-height: none;
+  }
+
   body.has-mobile-nav .mula-ai-drawer {
-    bottom: 84px;
-    max-height: calc(100vh - 156px);
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    height: min(68dvh, 520px);
+    max-height: calc(100dvh - 150px);
+  }
+
+  .mula-ai-input {
+    font-size: 16px;
   }
 }

@@ -3,6 +3,7 @@
 // Countdown & Binge Helpers, Details Modal & Toasts
 // ==========================================================================
 
+import { CONFIG } from './config.js';
 import { Storage } from './storage.js';
 import { CURSOR_STYLES } from './effects.js';
 
@@ -259,13 +260,14 @@ export function createSeasonPicker(franchise, currentId, onPick) {
   return wrap;
 }
 
-// Shared Profile Popover Renderer (with 3 Theme-Matched Custom Cursors + Default/Off)
+// Shared Profile Popover Renderer (6 Color Themes + 3 Custom Cursors + Starlight Toggle)
 export function renderProfilePopoverContent(container, ambientFx, onDataChange) {
   const streak = Storage.getStreak();
   const watchlistCount = Storage.getWatchlist().length;
   const historyCount = Storage.getContinueWatching().length;
   const prefs = Storage.getPrefs();
   const currentCursor = prefs.cursorMode || 'chrome';
+  const currentTheme = prefs.colorTheme || 'emerald';
   const glowOn = prefs.ambientFx !== false;
 
   container.innerHTML = `
@@ -293,6 +295,29 @@ export function renderProfilePopoverContent(container, ambientFx, onDataChange) 
       <div class="stat-box">
         <div class="stat-num">${streak.count}</div>
         <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+
+    <div class="theme-picker-block">
+      <div class="cursor-mode-label" style="margin-bottom: 4px;">
+        <span>Color Theme</span>
+        <span style="font-size: 0.72rem; color: var(--emerald-bright);" id="theme-mode-desc">${
+          CONFIG.themes.find((t) => t.id === currentTheme)?.desc || 'Default Mula Green'
+        }</span>
+      </div>
+      <div class="theme-swatches">
+        ${CONFIG.themes.map(
+          (t) => `
+          <button
+            type="button"
+            class="theme-swatch-btn ${currentTheme === t.id ? 'active' : ''}"
+            data-color-theme="${t.id}"
+            style="--swatch-color: ${t.swatch};"
+            title="${escapeHtml(t.label)} — ${escapeHtml(t.desc)}"
+            aria-label="${escapeHtml(t.label)} theme"
+          ><span class="theme-swatch-dot"></span></button>
+        `
+        ).join('')}
       </div>
     </div>
 
@@ -337,8 +362,25 @@ export function renderProfilePopoverContent(container, ambientFx, onDataChange) 
     </div>
   `;
 
+  container.querySelectorAll('[data-color-theme]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const themeId = btn.dataset.colorTheme;
+      Storage.setPref('colorTheme', themeId);
+      ambientFx?.setColorTheme(themeId);
+      container.querySelectorAll('[data-color-theme]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.colorTheme === themeId);
+      });
+      const info = CONFIG.themes.find((t) => t.id === themeId);
+      const descEl = container.querySelector('#theme-mode-desc');
+      if (descEl && info) descEl.textContent = info.desc;
+      showToast(`Theme: ${info?.label || themeId}`);
+    });
+  });
+
   container.querySelectorAll('[data-cursor-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const mode = btn.dataset.cursorMode;
       Storage.setPref('cursorMode', mode);
       ambientFx?.setMode(mode);
@@ -385,8 +427,8 @@ export function renderProfilePopoverContent(container, ambientFx, onDataChange) 
   });
 }
 
-// Single Anime Poster Card
-export function createAnimeCard(anime, { onOpen, onWatch, onToggleSave }) {
+// Single Anime Poster Card (supports optional Top Rated rank badge)
+export function createAnimeCard(anime, { onOpen, onWatch, onToggleSave, rank = null }) {
   const card = document.createElement('article');
   card.className = 'anime-card';
   card.tabIndex = 0;
@@ -410,11 +452,13 @@ export function createAnimeCard(anime, { onOpen, onWatch, onToggleSave }) {
         referrerpolicy="no-referrer"
       />
       ${
-        anime.freeFull
-          ? `<div class="card-free-badge" title="Official Free Full Episodes">${
-              anime.audioBadges?.length > 1 ? `FREE • ${anime.audioBadges.join('/')}` : 'FREE HD'
-            }</div>`
-          : ''
+        rank
+          ? `<div class="card-rank-badge" title="Top Rated Rank #${rank}">#${rank}</div>`
+          : anime.freeFull
+            ? `<div class="card-free-badge" title="Official Free Full Episodes">${
+                anime.audioBadges?.length > 1 ? `FREE • ${anime.audioBadges.join('/')}` : 'FREE HD'
+              }</div>`
+            : ''
       }
       ${rating ? `<div class="card-rating" title="Score ${rating}/10">${ICONS.star}<span>${rating}</span></div>` : ''}
       <div class="card-hover-overlay">

@@ -139,23 +139,21 @@ export const Storage = {
     return safeRead(KEYS.streak, { count: 1, lastDate: todayKey() });
   },
 
-  // --- Preferences (Default Cursor: 'chrome', Audio/Sub prefs & Skip Filler) ---
+  // --- Preferences (Default Cursor: 'chrome', Color Theme: 'emerald', Audio/Sub & Skip Filler) ---
   getPrefs() {
     const raw = safeRead(KEYS.prefs, {});
     const validModes = new Set(['chrome', 'sleek3d', 'pixel', 'default']);
+    const validThemes = new Set(['emerald', 'purple', 'yellow', 'orange', 'blue', 'rose']);
     const validAudio = new Set(['ja', 'en', 'hi']);
     let cursorMode = raw.prefVer >= 3 && validModes.has(raw.cursorMode) ? raw.cursorMode : 'chrome';
     return {
       prefVer: 3,
       cursorMode,
+      colorTheme: validThemes.has(raw.colorTheme) ? raw.colorTheme : 'emerald',
       ambientFx: raw.ambientFx !== false,
       skipFiller: Boolean(raw.skipFiller),
       audioLang: validAudio.has(raw.audioLang) ? raw.audioLang : 'ja',
       subtitlesOn: raw.subtitlesOn !== false,
-      playApiServer: ['megaplay', 'vidstream', 'flixcloud'].includes(raw.playApiServer)
-        ? raw.playApiServer
-        : 'megaplay',
-      playApiAudio: raw.playApiAudio === 'dub' ? 'dub' : 'sub',
     };
   },
 

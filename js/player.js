@@ -10,8 +10,8 @@
 
 import { AnimeAPI } from './api.js';
 import { Storage } from './storage.js';
-import { initAmbientFX } from './effects.js';
-import { initMulaAI } from './mula-ai.js';
+import { initAmbientFX } from './effects.js?v=2.2';
+import { initMulaAI } from './mula-ai.js?v=2.2';
 import {
   ICONS,
   escapeHtml,
@@ -486,7 +486,7 @@ async function mountMulaCinemaYouTube({ videoId, playlistId = null, epIndex = 0,
   const heading = epTitle || `${anime.title} — Episode ${currentEp}`;
 
   els.viewport.innerHTML = `
-    <div class="cinema-shell paused show-hud" id="cinema-shell">
+    <div class="cinema-shell paused show-hud ${autoplay ? '' : 'has-cover'}" id="cinema-shell">
       <div class="cinema-yt-wrap"><div id="mula-yt-mount"></div></div>
       <div class="cinema-click-layer" id="cinema-click-layer" title="Click to Play / Pause"></div>
 
@@ -556,6 +556,11 @@ async function mountMulaCinemaYouTube({ videoId, playlistId = null, epIndex = 0,
   const autoNextEl = document.getElementById('autonext-overlay');
   const autoNextCount = document.getElementById('autonext-count');
 
+  const hideCover = () => {
+    cover.classList.add('hidden');
+    shell.classList.remove('has-cover');
+  };
+
   const wakeHud = () => {
     shell.classList.add('show-hud');
     clearTimeout(hudHideTimer);
@@ -569,76 +574,93 @@ async function mountMulaCinemaYouTube({ videoId, playlistId = null, epIndex = 0,
     if (!shell.classList.contains('paused')) shell.classList.remove('show-hud');
   });
 
-  const YT = await loadYouTubeApi();
-  if (!document.getElementById('mula-yt-mount')) return;
+  let ytBooted = false;
+  let YTGlobal = null;
 
-  const playerVars = {
-    controls: 0,
-    rel: 0,
-    modestbranding: 1,
-    iv_load_policy: 3,
-    playsinline: 1,
-    fs: 0,
-    disablekb: 1,
-    cc_load_policy: enableSub ? 1 : 0,
-    cc_lang_pref: 'en',
-    hl: 'en',
-    autoplay: autoplay ? 1 : 0,
-  };
+  async function bootYouTubePlayer(shouldPlay = true) {
+    if (ytBooted) return;
+    ytBooted = true;
+    const YT = await loadYouTubeApi();
+    YTGlobal = YT;
+    if (!document.getElementById('mula-yt-mount')) return;
 
-  const config = {
-    host: 'https://www.youtube-nocookie.com',
-    width: '100%',
-    height: '100%',
-    playerVars,
-    events: {
-      onReady: (e) => {
-        if (playbackSpeed !== 1) e.target.setPlaybackRate(playbackSpeed);
-        if (autoplay) {
-          cover.classList.add('hidden');
-          e.target.playVideo();
-        }
-        startProgressLoop();
-      },
-      onStateChange: (e) => {
-        const st = e.data;
-        if (st === YT.PlayerState.PLAYING) {
-          cover.classList.add('hidden');
-          shell.classList.remove('paused');
-          playBtn.textContent = '❚❚';
-          wakeHud();
-        } else if (st === YT.PlayerState.PAUSED) {
-          shell.classList.add('paused', 'show-hud');
-          playBtn.textContent = '▶';
-        } else if (st === YT.PlayerState.ENDED) {
-          shell.classList.add('paused', 'show-hud');
-          playBtn.textContent = '▶';
-          triggerAutoNext();
-        }
-      },
-      onError: () => {
-        cover.classList.add('hidden');
-        showToast('Video unavailable in this region — check Official Platforms below');
-      },
-    },
-  };
+    const playerVars = {
+      controls: 0,
+      rel: 0,
+      modestbranding: 1,
+      iv_load_policy: 3,
+      playsinline: 1,
+      fs: 0,
+      disablekb: 1,
+      cc_load_policy: enableSub ? 1 : 0,
+      cc_lang_pref: 'en',
+      hl: 'en',
+      autoplay: shouldPlay ? 1 : 0,
+    };
 
-  if (videoId) {
-    config.videoId = videoId;
-  } else if (playlistId) {
-    config.playerVars.listType = 'playlist';
-    config.playerVars.list = playlistId;
-    config.playerVars.index = epIndex;
+    const config = {
+      host: 'https://www.youtube-nocookie.com',
+      width: '100%',
+      height: '100%',
+      playerVars,
+      events: {
+        onReady: (e) => {
+          if (playbackSpeed !== 1) e.target.setPlaybackRate(playbackSpeed);
+          if (shouldPlay) {
+            hideCover();
+            e.target.playVideo();
+          }
+          startProgressLoop();
+        },
+        onStateChange: (e) => {
+          const st = e.data;
+          if (st === YT.PlayerState.PLAYING) {
+            hideCover();
+            shell.classList.remove('paused');
+            playBtn.textContent = '❚❚';
+            wakeHud();
+          } else if (st === YT.PlayerState.PAUSED) {
+            shell.classList.add('paused', 'show-hud');
+            playBtn.textContent = '▶';
+          } else if (st === YT.PlayerState.ENDED) {
+            shell.classList.add('paused', 'show-hud');
+            playBtn.textContent = '▶';
+            triggerAutoNext();
+          }
+        },
+        onError: () => {
+          hideCover();
+          showToast('Video unavailable in this region — check Official Platforms below');
+        },
+      },
+    };
+
+    if (videoId) {
+      config.videoId = videoId;
+    } else if (playlistId) {
+      config.playerVars.listType = 'playlist';
+      config.playerVars.list = playlistId;
+      config.playerVars.index = epIndex;
+    }
+
+    ytPlayer = new YT.Player('mula-yt-mount', config);
   }
 
-  ytPlayer = new YT.Player('mula-yt-mount', config);
-
   function togglePlay() {
+    if (!ytBooted) {
+      hideCover();
+      bootYouTubePlayer(true);
+      return;
+    }
     if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
-    cover.classList.add('hidden');
+    hideCover();
     const st = ytPlayer.getPlayerState();
-    if (st === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+    if (YTGlobal && st === YTGlobal.PlayerState.PLAYING) ytPlayer.pauseVideo();
     else ytPlayer.playVideo();
+  }
+
+  if (autoplay) {
+    bootYouTubePlayer(true);
   }
 
   cover.addEventListener('click', togglePlay);
@@ -1089,6 +1111,8 @@ function bindProfilePopover() {
     }
     els.profilePopover.classList.toggle('hidden');
   });
+
+  els.profilePopover?.addEventListener('click', (e) => e.stopPropagation());
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.header-actions')) els.profilePopover?.classList.add('hidden');

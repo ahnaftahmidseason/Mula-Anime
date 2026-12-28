@@ -16,9 +16,14 @@ class SmoothStarfieldAndCursors {
   constructor() {
     const prefs = Storage.getPrefs();
     this.cursorMode = prefs.cursorMode || 'chrome';
+    this.colorTheme = prefs.colorTheme || 'emerald';
     this.starfieldEnabled = prefs.ambientFx !== false;
     this.isTouch = window.matchMedia('(pointer: coarse)').matches;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    this.rgb1 = '46, 229, 138';
+    this.rgbBright = '82, 247, 166';
+    this.rgb2 = '34, 211, 238';
 
     this.canvas = document.getElementById('ambient-canvas');
     if (!this.canvas) {
@@ -46,13 +51,17 @@ class SmoothStarfieldAndCursors {
   }
 
   init() {
+    // 0. Apply saved color theme & read its live RGB tokens for the starfield
+    this.setColorTheme(this.colorTheme);
+
     // 1. Always apply chosen native hardware cursor (zero lag!)
     if (!this.isTouch) {
       applyCursorStyle(this.cursorMode);
     }
 
-    // 2. Setup lightweight glowing starfield + cursor dot-grid (works with ALL cursors!)
-    if (!this.ctx || this.reducedMotion) {
+    // 2. On touch/mobile devices, skip the 60fps JS canvas loop so scrolling is 100% butter-smooth!
+    // Mobile gets a crisp zero-CPU CSS starfield instead (see theme.css).
+    if (!this.ctx || this.reducedMotion || this.isTouch || window.innerWidth <= 768) {
       this.canvas.style.display = 'none';
       return;
     }
@@ -61,6 +70,16 @@ class SmoothStarfieldAndCursors {
     this.spawnStars();
     this.bindEvents();
     this.setAmbientGlow(this.starfieldEnabled);
+  }
+
+  setColorTheme(themeId) {
+    const valid = ['emerald', 'purple', 'yellow', 'orange', 'blue', 'rose'];
+    this.colorTheme = valid.includes(themeId) ? themeId : 'emerald';
+    document.documentElement.setAttribute('data-theme', this.colorTheme);
+    const cs = getComputedStyle(document.documentElement);
+    this.rgb1 = cs.getPropertyValue('--accent-rgb').trim() || '46, 229, 138';
+    this.rgbBright = cs.getPropertyValue('--accent-bright-rgb').trim() || '82, 247, 166';
+    this.rgb2 = cs.getPropertyValue('--accent2-rgb').trim() || '34, 211, 238';
   }
 
   setMode(modeId) {
@@ -204,10 +223,10 @@ class SmoothStarfieldAndCursors {
     const sx = this.smooth.x;
     const sy = this.smooth.y;
 
-    // 1. Soft Emerald/Teal Cursor Aurora Wash in Dark Space
+    // 1. Soft Cursor Aurora Wash in Dark Space (adapts to active theme color!)
     const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, 290);
-    grad.addColorStop(0, this.pointer.active ? 'rgba(46, 229, 138, 0.12)' : 'rgba(46, 229, 138, 0.065)');
-    grad.addColorStop(0.45, 'rgba(34, 211, 238, 0.038)');
+    grad.addColorStop(0, this.pointer.active ? `rgba(${this.rgb1}, 0.12)` : `rgba(${this.rgb1}, 0.065)`);
+    grad.addColorStop(0.45, `rgba(${this.rgb2}, 0.04)`);
     grad.addColorStop(1, 'rgba(7, 10, 13, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, this.width, this.height);
@@ -217,13 +236,13 @@ class SmoothStarfieldAndCursors {
       const t = this.bgTwinkles[i];
       t.phase += t.speed;
       const a = 0.12 + Math.abs(Math.sin(t.phase)) * 0.36;
-      ctx.fillStyle = `rgba(170, 255, 220, ${a.toFixed(3)})`;
+      ctx.fillStyle = `rgba(${this.rgbBright}, ${a.toFixed(3)})`;
       ctx.beginPath();
       ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 3. Subtle Cursor-Illuminated Emerald Dot Grid (only computed inside radius!)
+    // 3. Subtle Cursor-Illuminated Dot Grid (only computed inside radius!)
     const spacing = 44;
     const revealR = 195;
     const revealRSq = revealR * revealR;
@@ -242,7 +261,7 @@ class SmoothStarfieldAndCursors {
         if (distSq < revealRSq) {
           const dist = Math.sqrt(distSq);
           const eased = (1 - dist / revealR) ** 2;
-          ctx.fillStyle = `rgba(56, 240, 152, ${(0.04 + eased * 0.3).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${this.rgbBright}, ${(0.04 + eased * 0.3).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(gx - (dx / (dist || 1)) * eased * 4, gy - (dy / (dist || 1)) * eased * 4, 0.85 + eased * 1.0, 0, Math.PI * 2);
           ctx.fill();
@@ -250,7 +269,7 @@ class SmoothStarfieldAndCursors {
       }
     }
 
-    // 4. Floating Glowing Emerald/Cyan Stars + Delicate Constellation Threads
+    // 4. Floating Glowing Stars + Delicate Constellation Threads
     const linkR = 148;
     const linkRSq = linkR * linkR;
     for (let i = 0; i < this.stars.length; i++) {
@@ -280,14 +299,13 @@ class SmoothStarfieldAndCursors {
           ctx.moveTo(s.x, s.y);
           ctx.lineTo(sx, sy);
           ctx.strokeStyle = s.cyan
-            ? `rgba(34, 211, 238, ${(boost * 0.18).toFixed(3)})`
-            : `rgba(46, 229, 138, ${(boost * 0.21).toFixed(3)})`;
+            ? `rgba(${this.rgb2}, ${(boost * 0.19).toFixed(3)})`
+            : `rgba(${this.rgb1}, ${(boost * 0.22).toFixed(3)})`;
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
       }
 
-      // Connect nearby stars into subtle constellations
       for (let j = i + 1; j < this.stars.length; j++) {
         const s2 = this.stars[j];
         const d2Sq = (s.x - s2.x) ** 2 + (s.y - s2.y) ** 2;
@@ -296,7 +314,7 @@ class SmoothStarfieldAndCursors {
           ctx.beginPath();
           ctx.moveTo(s.x, s.y);
           ctx.lineTo(s2.x, s2.y);
-          ctx.strokeStyle = `rgba(46, 229, 138, ${lineA.toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${this.rgb1}, ${lineA.toFixed(3)})`;
           ctx.lineWidth = 0.6;
           ctx.stroke();
         }
@@ -306,23 +324,20 @@ class SmoothStarfieldAndCursors {
       const alpha = Math.min(0.95, s.alpha * twinkle + boost * 0.42);
       const radius = s.r + boost * 1.15;
 
-      // Soft outer star halo
       ctx.beginPath();
       ctx.arc(s.x, s.y, radius * 2.2, 0, Math.PI * 2);
       ctx.fillStyle = s.cyan
-        ? `rgba(34, 211, 238, ${(alpha * 0.2).toFixed(3)})`
-        : `rgba(46, 229, 138, ${(alpha * 0.22).toFixed(3)})`;
+        ? `rgba(${this.rgb2}, ${(alpha * 0.2).toFixed(3)})`
+        : `rgba(${this.rgb1}, ${(alpha * 0.22).toFixed(3)})`;
       ctx.fill();
 
-      // Crisp luminous star core
       ctx.beginPath();
       ctx.arc(s.x, s.y, radius, 0, Math.PI * 2);
       ctx.fillStyle = s.cyan
-        ? `rgba(120, 240, 255, ${alpha.toFixed(3)})`
-        : `rgba(130, 255, 195, ${alpha.toFixed(3)})`;
+        ? `rgba(${this.rgb2}, ${alpha.toFixed(3)})`
+        : `rgba(${this.rgbBright}, ${alpha.toFixed(3)})`;
       ctx.fill();
 
-      // Tiny 4-point star glint on brighter stars
       if (s.sparkle && alpha > 0.42) {
         const arm = radius * 2.7;
         ctx.beginPath();
@@ -330,7 +345,7 @@ class SmoothStarfieldAndCursors {
         ctx.lineTo(s.x + arm, s.y);
         ctx.moveTo(s.x, s.y - arm);
         ctx.lineTo(s.x, s.y + arm);
-        ctx.strokeStyle = `rgba(210, 255, 236, ${(alpha * 0.45).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${this.rgbBright}, ${(alpha * 0.5).toFixed(3)})`;
         ctx.lineWidth = 0.7;
         ctx.stroke();
       }
@@ -347,7 +362,7 @@ class SmoothStarfieldAndCursors {
       }
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(46, 229, 138, ${rp.alpha.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${this.rgb1}, ${rp.alpha.toFixed(3)})`;
       ctx.lineWidth = 1.1;
       ctx.stroke();
     }

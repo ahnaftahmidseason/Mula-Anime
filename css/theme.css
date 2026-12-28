@@ -1,9 +1,11 @@
 /* ==========================================================================
-   MULA ANIME — Core Design System & Theme Tokens
-   Obsidian Dark + Luminous Emerald Cinema Palette
+   MULA ANIME — Core Design System & Dynamic Multi-Color Theme Tokens
+   Default: Obsidian Dark + Luminous Emerald
+   Switchable: Emerald (Default), Purple, Yellow, Orange, Blue, Rose
    ========================================================================== */
 
-:root {
+:root,
+html[data-theme='emerald'] {
   /* Core Surfaces */
   --bg: #070a0d;
   --bg-deep: #05070a;
@@ -13,15 +15,20 @@
   --surface-glass: rgba(16, 22, 29, 0.68);
   --surface-hover: rgba(24, 34, 44, 0.88);
 
-  /* Brand Emerald Glow Spectrum */
+  /* Active Theme Spectrum (Default: Mula Emerald) */
+  --accent-rgb: 46, 229, 138;
+  --accent-bright-rgb: 82, 247, 166;
+  --accent2-rgb: 34, 211, 238;
   --emerald: #2ee58a;
   --emerald-bright: #52f7a6;
   --emerald-mid: #22c975;
   --emerald-deep: #128c50;
-  --emerald-soft: rgba(46, 229, 138, 0.14);
-  --emerald-glow: rgba(46, 229, 138, 0.42);
-  --emerald-glow-strong: rgba(46, 229, 138, 0.65);
+  --emerald-soft: rgba(var(--accent-rgb), 0.14);
+  --emerald-glow: rgba(var(--accent-rgb), 0.42);
+  --emerald-glow-strong: rgba(var(--accent-rgb), 0.65);
   --cyan-accent: #22d3ee;
+  --btn-ink: #031c0f;
+  --pill-active-text: #ffffff;
 
   /* Typography & Semantic Colors */
   --text: #f3f7fb;
@@ -33,7 +40,7 @@
   /* Borders & Radii */
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
-  --border-emerald: rgba(46, 229, 138, 0.42);
+  --border-emerald: rgba(var(--accent-rgb), 0.42);
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -52,6 +59,76 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Theme 2: Royal Neon Purple */
+html[data-theme='purple'] {
+  --accent-rgb: 168, 85, 247;
+  --accent-bright-rgb: 192, 132, 252;
+  --accent2-rgb: 232, 121, 249;
+  --emerald: #a855f7;
+  --emerald-bright: #c084fc;
+  --emerald-mid: #9333ea;
+  --emerald-deep: #6b21a8;
+  --cyan-accent: #e879f9;
+  --btn-ink: #ffffff;
+  --pill-active-text: #ffffff;
+}
+
+/* Theme 3: Cyber Solar Yellow */
+html[data-theme='yellow'] {
+  --accent-rgb: 250, 204, 21;
+  --accent-bright-rgb: 253, 224, 71;
+  --accent2-rgb: 251, 146, 60;
+  --emerald: #facc15;
+  --emerald-bright: #fde047;
+  --emerald-mid: #eab308;
+  --emerald-deep: #a16207;
+  --cyan-accent: #fb923c;
+  --btn-ink: #171102;
+  --pill-active-text: #171102;
+}
+
+/* Theme 4: Ember Sunset Orange */
+html[data-theme='orange'] {
+  --accent-rgb: 251, 146, 60;
+  --accent-bright-rgb: 253, 186, 116;
+  --accent2-rgb: 244, 63, 94;
+  --emerald: #fb923c;
+  --emerald-bright: #fdba74;
+  --emerald-mid: #f97316;
+  --emerald-deep: #c2410c;
+  --cyan-accent: #f43f5e;
+  --btn-ink: #1b0a02;
+  --pill-active-text: #1b0a02;
+}
+
+/* Theme 5: Neon Azure Blue */
+html[data-theme='blue'] {
+  --accent-rgb: 56, 189, 248;
+  --accent-bright-rgb: 125, 211, 252;
+  --accent2-rgb: 129, 140, 248;
+  --emerald: #38bdf8;
+  --emerald-bright: #7dd3fc;
+  --emerald-mid: #0ea5e9;
+  --emerald-deep: #0369a1;
+  --cyan-accent: #818cf8;
+  --btn-ink: #031522;
+  --pill-active-text: #031522;
+}
+
+/* Theme 6: Sakura Neon Rose */
+html[data-theme='rose'] {
+  --accent-rgb: 251, 113, 133;
+  --accent-bright-rgb: 253, 164, 175;
+  --accent2-rgb: 244, 114, 182;
+  --emerald: #fb7185;
+  --emerald-bright: #fda4af;
+  --emerald-mid: #f43f5e;
+  --emerald-deep: #be123c;
+  --cyan-accent: #f472b6;
+  --btn-ink: #ffffff;
+  --pill-active-text: #ffffff;
+}
+
 /* Reset & Base */
 *,
 *::before,
@@ -65,6 +142,7 @@ html {
   scroll-behavior: smooth;
   color-scheme: dark;
   background-color: var(--bg);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -77,9 +155,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   position: relative;
+  touch-action: manipulation;
 }
 
-/* Atmospheric Ambient Layers (pure CSS GPU-composited — zero JS frame lag) */
+/* Atmospheric Ambient Layers (dynamically responds to active theme color!) */
 .ambient-backdrop {
   position: fixed;
   inset: 0;
@@ -88,9 +167,9 @@ body {
   overflow: hidden;
   contain: strict;
   background:
-    radial-gradient(ellipse 65% 50% at 86% 18%, rgba(28, 168, 100, 0.14), transparent 65%),
-    radial-gradient(ellipse 50% 45% at 14% 78%, rgba(20, 140, 110, 0.09), transparent 65%),
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(12, 30, 26, 0.45), transparent 70%),
+    radial-gradient(ellipse 65% 50% at 86% 18%, rgba(var(--accent-rgb), 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 14% 78%, rgba(var(--accent2-rgb), 0.09), transparent 65%),
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--accent-rgb), 0.08), transparent 70%),
     linear-gradient(180deg, #070a0d 0%, #090d11 50%, #06090c 100%);
 }
 
@@ -99,7 +178,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(46, 229, 138, 0.085) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(var(--accent-rgb), 0.09) 1px, transparent 1px);
   background-size: 40px 40px;
   mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, rgba(0, 0, 0, 0.65), transparent 85%);
   -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, rgba(0, 0, 0, 0.65), transparent 85%);
@@ -120,7 +199,7 @@ body {
   height: 480px;
   top: -110px;
   right: -70px;
-  background: radial-gradient(circle, rgba(46, 229, 138, 0.22) 0%, rgba(16, 185, 129, 0.05) 55%, transparent 75%);
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.22) 0%, rgba(var(--accent-rgb), 0.05) 55%, transparent 75%);
   animation: orbFloat1 20s ease-in-out infinite alternate;
 }
 
@@ -129,7 +208,7 @@ body {
   height: 420px;
   bottom: 4%;
   left: -110px;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.13) 0%, rgba(46, 229, 138, 0.06) 55%, transparent 75%);
+  background: radial-gradient(circle, rgba(var(--accent2-rgb), 0.14) 0%, rgba(var(--accent-rgb), 0.06) 55%, transparent 75%);
   animation: orbFloat2 24s ease-in-out infinite alternate;
 }
 
@@ -138,11 +217,11 @@ body {
   height: 320px;
   top: 42%;
   right: 12%;
-  background: radial-gradient(circle, rgba(46, 229, 138, 0.1) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.1) 0%, transparent 72%);
   animation: orbFloat3 28s ease-in-out infinite alternate;
 }
 
-/* Lightweight Glowing Starfield & Constellation Canvas (works with all cursors) */
+/* Lightweight Glowing Starfield & Constellation Canvas (works with all cursors & themes!) */
 #ambient-canvas {
   position: fixed;
   inset: 0;
@@ -163,7 +242,6 @@ body {
   flex-direction: column;
 }
 
-/* Links, Buttons, Inputs */
 a {
   color: inherit;
   text-decoration: none;
@@ -198,23 +276,21 @@ img {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(46, 229, 138, 0.22);
+  background: rgba(var(--accent-rgb), 0.25);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(46, 229, 138, 0.45);
+  background: rgba(var(--accent-rgb), 0.5);
 }
 
-/* Focus Accessibility */
 :focus-visible {
   outline: 2px solid var(--emerald);
   outline-offset: 3px;
 }
 
-/* Selection */
 ::selection {
-  background: rgba(46, 229, 138, 0.28);
+  background: rgba(var(--accent-rgb), 0.28);
   color: #ffffff;
 }
 
@@ -238,29 +314,8 @@ img {
 }
 
 @keyframes dotPulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.9;
-  }
-  50% {
-    transform: scale(1.22);
-    opacity: 1;
-  }
-}
-
-@keyframes glowBreathe {
-  0%, 100% {
-    box-shadow:
-      0 0 12px rgba(46, 229, 138, 0.14),
-      0 0 24px rgba(46, 229, 138, 0.06),
-      inset 0 0 10px rgba(46, 229, 138, 0.05);
-  }
-  50% {
-    box-shadow:
-      0 0 18px rgba(46, 229, 138, 0.24),
-      0 0 34px rgba(46, 229, 138, 0.10),
-      inset 0 0 14px rgba(46, 229, 138, 0.09);
-  }
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.22); opacity: 1; }
 }
 
 @keyframes shimmer {
@@ -269,33 +324,15 @@ img {
 }
 
 @keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes modalPop {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes rotateBorder {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* Animated Mula Mascot Avatar Keyframes (GPU-only smooth animations) */
 @keyframes mulaBounce {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-2.2px); }
@@ -328,7 +365,31 @@ img {
   40% { opacity: 1; transform: scale(1.1); }
 }
 
-/* Reduced Motion Support */
+@media (max-width: 768px), (pointer: coarse) {
+  /* Zero-CPU Static Premium Starlight + Aurora on Mobile (eliminates mobile GPU lag!) */
+  .ambient-orb {
+    display: none !important;
+  }
+  #ambient-canvas {
+    display: none !important;
+  }
+  .ambient-backdrop {
+    background:
+      radial-gradient(circle 1.4px at 14% 18%, rgba(var(--accent-bright-rgb), 0.72), transparent 65%),
+      radial-gradient(circle 1.1px at 82% 14%, rgba(var(--accent2-rgb), 0.65), transparent 65%),
+      radial-gradient(circle 1.5px at 72% 36%, rgba(var(--accent-bright-rgb), 0.6), transparent 65%),
+      radial-gradient(circle 1.2px at 26% 52%, rgba(var(--accent-bright-rgb), 0.55), transparent 65%),
+      radial-gradient(circle 1.3px at 88% 64%, rgba(var(--accent2-rgb), 0.58), transparent 65%),
+      radial-gradient(circle 1.1px at 42% 76%, rgba(var(--accent-bright-rgb), 0.5), transparent 65%),
+      radial-gradient(circle 1.4px at 18% 86%, rgba(var(--accent2-rgb), 0.52), transparent 65%),
+      radial-gradient(circle 1px at 62% 22%, rgba(255, 255, 255, 0.45), transparent 65%),
+      radial-gradient(circle 1px at 34% 30%, rgba(255, 255, 255, 0.38), transparent 65%),
+      radial-gradient(ellipse 80% 45% at 85% 12%, rgba(var(--accent-rgb), 0.16), transparent 65%),
+      radial-gradient(ellipse 70% 40% at 15% 82%, rgba(var(--accent2-rgb), 0.11), transparent 65%),
+      linear-gradient(180deg, #070a0d 0%, #090d11 55%, #06090c 100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -343,7 +404,6 @@ img {
   }
 }
 
-/* Utility Helpers */
 .sr-only {
   position: absolute;
   width: 1px;

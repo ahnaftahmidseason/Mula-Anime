@@ -428,13 +428,44 @@ export const AnimeAPI = {
       if (format) variables.format = format;
       if (status) variables.status = status;
       if (search && search.trim()) variables.search = search.trim();
-      if (episodesMax) variables.epLess = episodesMax + 1;
-      if (episodesMin) variables.epGreater = episodesMin - 1;
+      if (typeof episodesMax === 'number' && episodesMax > 0) variables.epLess = episodesMax + 1;
+      if (typeof episodesMin === 'number' && episodesMin > 0) variables.epGreater = episodesMin - 1;
       if (minScore) variables.scoreGreater = minScore;
 
       const data = await queryAniList(q, variables);
+      let items = (data.Page?.media || []).map(normalizeAniList);
+
+      // For 500-1000+ ep range on page 1, also merge ongoing 1000+ legends (e.g. One Piece, Detective Conan)
+      // whose AniList `episodes` field is null while still airing!
+      if (
+        page === 1 &&
+        typeof episodesMin === 'number' &&
+        episodesMin >= 500 &&
+        !episodesMax &&
+        !search &&
+        (!format || format === 'TV') &&
+        (!status || status === 'RELEASING')
+      ) {
+        try {
+          const legQ = `query($ids:[Int]) { Page(page:1, perPage:10) { media(id_in:$ids, type:ANIME) { ${MEDIA_FIELDS} } } }`;
+          const legData = await queryAniList(legQ, { ids: CONFIG.ongoingLegendIds });
+          let legends = (legData?.Page?.media || []).map(normalizeAniList);
+          const reqGenres = [...(genres || []), ...(genre ? [genre] : [])];
+          if (reqGenres.length) {
+            legends = legends.filter((a) => reqGenres.every((g) => a.genres.includes(g)));
+          }
+          if (minScore) {
+            legends = legends.filter((a) => (a.score || 0) > minScore);
+          }
+          const existingIds = new Set(items.map((x) => x.id));
+          items = [...legends.filter((l) => !existingIds.has(l.id)), ...items];
+        } catch {
+          // Non-critical merge
+        }
+      }
+
       const out = {
-        items: (data.Page?.media || []).map(normalizeAniList),
+        items,
         pageInfo: data.Page?.pageInfo || { currentPage: page, hasNextPage: false, lastPage: page },
       };
       setCache(cacheKey, out);
