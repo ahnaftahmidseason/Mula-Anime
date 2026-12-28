@@ -1,0 +1,162 @@
+{
+  "id": 113813,
+  "title": "Rent-a-Girlfriend",
+  "provider": "Muse Asia (Official)",
+  "totalEpisodes": 24,
+  "audioTracks": [
+    {
+      "lang": "ja",
+      "label": "Japanese",
+      "subIncluded": true,
+      "type": "youtube-episodes",
+      "playlistId": "PLwLSw1_eDZl3rS5lwfx07zxghGRJ6Ckp8",
+      "episodes": [
+        {
+          "number": 1,
+          "videoId": "I3ed1FZD-DU",
+          "title": "Rent-a-Girlfriend - Episode 01",
+          "durationSec": 1460
+        },
+        {
+          "number": 2,
+          "videoId": "82xAf59Npgw",
+          "title": "Rent-a-Girlfriend - Episode 02",
+          "durationSec": 1465
+        },
+        {
+          "number": 3,
+          "videoId": "ECxVE9VTyKI",
+          "title": "Rent-a-Girlfriend - Episode 03",
+          "durationSec": 1465
+        },
+        {
+          "number": 4,
+          "videoId": "A4MbdcNkqsU",
+          "title": "Rent-a-Girlfriend - Episode 04",
+          "durationSec": 1465
+        },
+        {
+          "number": 5,
+          "videoId": "vOJT4_MILGQ",
+          "title": "Rent-a-Girlfriend - Episode 05",
+          "durationSec": 1418
+        },
+        {
+          "number": 6,
+          "videoId": "2WyHEkQQ60E",
+          "title": "Rent-a-Girlfriend - Episode 06",
+          "durationSec": 1465
+        },
+        {
+          "number": 7,
+          "videoId": "AnmAyvoT5RE",
+          "title": "Rent-a-Girlfriend - Episode 07",
+          "durationSec": 1444
+        },
+        {
+          "number": 8,
+          "videoId": "bDi-TJ0ERG0",
+          "title": "Rent-a-Girlfriend - Episode 08",
+          "durationSec": 1442
+        },
+        {
+          "number": 9,
+          "videoId": "kJeIKux0JCQ",
+          "title": "Rent-a-Girlfriend - Episode 09",
+          "durationSec": 1455
+        },
+        {
+          "number": 10,
+          "videoId": "6c4xbtj0FBc",
+          "title": "Rent-a-Girlfriend - Episode 10",
+          "durationSec": 1465
+        },
+        {
+          "number": 11,
+          "videoId": "7TVduLzcl9c",
+          "title": "Rent-a-Girlfriend - Episode 11",
+          "durationSec": 1466
+        },
+        {
+          "number": 12,
+          "videoId": "Bj3BiXRCGZE",
+          "title": "Rent-a-Girlfriend - Episode 12",
+          "durationSec": 1438
+        },
+        {
+          "number": 13,
+          "videoId": "gS0qBx5jMnA",
+          "title": "Rent-a-Girlfriend - Episode 13 (S2E1)",
+          "durationSec": 1468
+        },
+        {
+          "number": 14,
+          "videoId": "xorXE4VtQZk",
+          "title": "Rent-a-Girlfriend - Episode 14 (S2E2)",
+          "durationSec": 1468
+        },
+        {
+          "number": 15,
+          "videoId": "E1FU3JVBmG4",
+          "title": "Rent-a-Girlfriend - Episode 15 (S2E03)",
+          "durationSec": 1468
+        },
+        {
+          "number": 16,
+          "videoId": "9zzapvFmVmM",
+          "title": "Rent-a-Girlfriend - Episode 16 (S2E04)",
+          "durationSec": 1468
+        },
+        {
+          "number": 17,
+          "videoId": "42xsvAneupU",
+          "title": "Rent-a-Girlfriend - Episode 17 (S2E05)",
+          "durationSec": 1468
+        },
+        {
+          "number": 18,
+          "videoId": "mZ4vwolehX8",
+          "title": "Rent-a-Girlfriend - Episode 18 (S2E06)",
+          "durationSec": 1468
+        },
+        {
+          "number": 19,
+          "videoId": "eNQG9F40-6M",
+          "title": "Rent-a-Girlfriend - Episode 19 (S2E07)",
+          "durationSec": 1468
+        },
+        {
+          "number": 20,
+          "videoId": "DOfzt-hibyg",
+          "title": "Rent-a-Girlfriend - Episode 20 (S2E08)",
+          "durationSec": 1468
+        },
+        {
+          "number": 21,
+          "videoId": "w-_EiQHw1Ck",
+          "title": "Rent-a-Girlfriend - Episode 21 (S2E09)",
+          "durationSec": 1468
+        },
+        {
+          "number": 22,
+          "videoId": "MqgyJ8MbgVI",
+          "title": "Rent-a-Girlfriend - Episode 22 (S2E10)",
+          "durationSec": 1468
+        },
+        {
+          "number": 23,
+          "videoId": "P-r2l4jr6ko",
+          "title": "Rent-a-Girlfriend - Episode 23 (S2E11)",
+          "durationSec": 1468
+        },
+        {
+          "number": 24,
+          "videoId": "9Pvdzm9bn5s",
+          "title": "Rent-a-Girlfriend - Episode 24 (S2E12)",
+          "durationSec": 1438
+        }
+      ]
+    }
+  ],
+  "episodes": []
+}

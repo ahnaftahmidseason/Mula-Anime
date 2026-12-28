@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Episode Manager — Mula Anime</title>
+  <meta name="theme-color" content="#070a0d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <style>
+    .admin-card {
+      max-width: 780px;
+      margin: 26px auto 60px;
+      padding: 26px;
+      border-radius: 22px;
+      background: rgba(13, 19, 26, 0.92);
+      border: 1px solid rgba(46, 229, 138, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .field-full { grid-column: 1 / -1; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: rgba(8, 12, 17, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 14px rgba(46, 229, 138, 0.2);
+    }
+    .json-preview {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #06090d;
+      border: 1px solid rgba(46, 229, 138, 0.2);
+      color: #9bf6cc;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 280px;
+      white-space: pre;
+    }
+    @media (max-width: 640px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+  </div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="site-header scrolled">
+      <div class="container header-inner">
+        <a href="./index.html" class="brand">
+          <span id="brand-logo-slot"></span>
+          <span class="brand-name">Mula Anime<span class="brand-dot"></span></span>
+        </a>
+        <a href="./index.html" class="back-pill">← Home</a>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <div class="admin-card">
+          <h1 class="section-title" style="font-size: 1.5rem;">Episode JSON Generator<span class="section-dot"></span></h1>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 8px;">
+            Add official licensed YouTube playlists (Muse Asia / Muse India / Ani-One) or your own MP4/R2 streams with Japanese, English Dub, and Hindi Dub audio tracks — then save the generated JSON inside <code>data/episodes/&lt;id&gt;.json</code> and add the ID to <code>data/episodes/index.json</code>.
+          </p>
+
+          <div class="field-grid">
+            <div class="field field-full">
+              <label for="adm-search">1. Search Anime (auto-fills AniList ID &amp; Episodes)</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="adm-search" placeholder="e.g. SPY x FAMILY, Chainsaw Man, Bleach..." />
+                <button type="button" class="btn-primary" id="adm-search-btn" style="padding: 0 18px;">Find</button>
+              </div>
+              <div id="adm-results" class="watch-links-row"></div>
+            </div>
+
+            <div class="field">
+              <label for="adm-id">AniList Anime ID</label>
+              <input type="number" id="adm-id" placeholder="e.g. 140960" />
+            </div>
+            <div class="field">
+              <label for="adm-eps">Total Episodes</label>
+              <input type="number" id="adm-eps" value="12" />
+            </div>
+
+            <div class="field field-full">
+              <label for="adm-title">Anime Title</label>
+              <input type="text" id="adm-title" placeholder="Anime Title" />
+            </div>
+
+            <div class="field field-full">
+              <label for="adm-ja">Japanese Audio + Subtitles (YouTube Playlist URL/ID or MP4 URL)</label>
+              <input type="text" id="adm-ja" placeholder="https://www.youtube.com/playlist?list=PL... or PL..." />
+            </div>
+            <div class="field field-full">
+              <label for="adm-en">English Dub (Optional — YouTube Playlist URL/ID or MP4 URL)</label>
+              <input type="text" id="adm-en" placeholder="Optional English Dub Playlist or MP4 URL" />
+            </div>
+            <div class="field field-full">
+              <label for="adm-hi">Hindi Dub (Optional — YouTube Playlist URL/ID or MP4 URL)</label>
+              <input type="text" id="adm-hi" placeholder="Optional Hindi Dub Playlist or MP4 URL" />
+            </div>
+            <div class="field field-full">
+              <label for="adm-sub">Optional WebVTT Subtitle File URL (.vtt for MP4 streams)</label>
+              <input type="url" id="adm-sub" placeholder="https://your-r2-domain/subtitles/ep1-en.vtt" />
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+            <button type="button" class="btn-primary" id="adm-download">Download &lt;id&gt;.json</button>
+            <button type="button" class="btn-secondary" id="adm-copy">Copy JSON</button>
+          </div>
+
+          <pre class="json-preview" id="adm-preview"></pre>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { AnimeAPI } from './js/api.js';
+    import { initAmbientFX } from './js/effects.js';
+    import { ICONS, escapeHtml, showToast } from './js/ui.js';
+
+    document.getElementById('brand-logo-slot').innerHTML = ICONS.mulaLogo;
+    initAmbientFX();
+
+    const f = {
+      search: document.getElementById('adm-search'),
+      results: document.getElementById('adm-results'),
+      id: document.getElementById('adm-id'),
+      eps: document.getElementById('adm-eps'),
+      title: document.getElementById('adm-title'),
+      ja: document.getElementById('adm-ja'),
+      en: document.getElementById('adm-en'),
+      hi: document.getElementById('adm-hi'),
+      sub: document.getElementById('adm-sub'),
+      preview: document.getElementById('adm-preview'),
+    };
+
+    function parseSource(raw, lang, label, subUrl) {
+      const val = raw.trim();
+      if (!val) return null;
+      const plMatch = val.match(/[?&]list=([a-zA-Z0-9_-]+)/) || (/^PL[a-zA-Z0-9_-]+$/.test(val) ? [null, val] : null);
+      if (plMatch?.[1]) {
+        return { lang, label, subIncluded: lang === 'ja', type: 'youtube-playlist', playlistId: plMatch[1] };
+      }
+      return { lang, label, subIncluded: lang === 'ja', type: 'auto', url: val, ...(subUrl ? { subtitleUrl: subUrl } : {}) };
+    }
+
+    function buildJson() {
+      const subUrl = f.sub.value.trim();
+      const tracks = [
+        parseSource(f.ja.value, 'ja', 'Japanese', subUrl),
+        parseSource(f.en.value, 'en', 'English Dub', subUrl),
+        parseSource(f.hi.value, 'hi', 'Hindi Dub', subUrl),
+      ].filter(Boolean);
+
+      return {
+        id: Number(f.id.value) || 0,
+        title: f.title.value.trim() || 'Untitled Anime',
+        provider: 'Official / Custom',
+        totalEpisodes: Number(f.eps.value) || 12,
+        audioTracks: tracks,
+        episodes: [],
+      };
+    }
+
+    function refreshPreview() {
+      f.preview.textContent = JSON.stringify(buildJson(), null, 2);
+    }
+
+    ['input', 'change'].forEach((ev) => {
+      [f.id, f.eps, f.title, f.ja, f.en, f.hi, f.sub].forEach((el) => el.addEventListener(ev, refreshPreview));
+    });
+
+    document.getElementById('adm-search-btn').addEventListener('click', async () => {
+      const q = f.search.value.trim();
+      if (!q) return;
+      f.results.innerHTML = '<span style="font-size: 0.8rem; color: var(--text-secondary);">Searching AniList...</span>';
+      const res = await AnimeAPI.browse({ search: q, perPage: 5 });
+      f.results.innerHTML = '';
+      res.items.forEach((a) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stream-link-pill';
+        btn.innerHTML = `<span>${escapeHtml(a.title)} (#${a.id})</span>`;
+        btn.addEventListener('click', () => {
+          f.id.value = a.id;
+          f.title.value = a.title;
+          f.eps.value = a.episodes || 12;
+          refreshPreview();
+          showToast(`Selected ${a.title} (ID ${a.id})`);
+        });
+        f.results.appendChild(btn);
+      });
+    });
+
+    document.getElementById('adm-copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(f.preview.textContent);
+      showToast('JSON copied! Save it inside data/episodes/<id>.json');
+    });
+
+    document.getElementById('adm-download').addEventListener('click', () => {
+      const data = buildJson();
+      const filename = `${data.id || 'anime'}.json`;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}! Place it in data/episodes/`);
+    });
+
+    refreshPreview();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+name: Sync Mula Anime Catalog
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC to keep trending/airing posters fresh on GitHub Pages
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch latest anime catalog & free official episodes
+        run: |
+          node scripts/sync-catalog.mjs
+          node scripts/sync-free-library.mjs
+
+      - name: Commit updated catalog if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json data/free-library.json data/episodes/
+          if git diff --staged --quiet; then
+            echo "Catalog already up to date."
+          else
+            git commit -m "chore: auto-sync anime catalog & official episodes"
+            git push
+          fi

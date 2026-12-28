@@ -1,0 +1,114 @@
+{
+  "id": 98659,
+  "title": "Classroom of the Elite",
+  "provider": "Muse Asia (Official)",
+  "totalEpisodes": 16,
+  "audioTracks": [
+    {
+      "lang": "ja",
+      "label": "Japanese",
+      "subIncluded": true,
+      "type": "youtube-episodes",
+      "playlistId": "PLwLSw1_eDZl37ONxLQx-mIAJu3hdX-brM",
+      "episodes": [
+        {
+          "number": 1,
+          "videoId": "2wNQpTgrmDQ",
+          "title": "Classroom of the Elite - Episode 01",
+          "durationSec": 1441
+        },
+        {
+          "number": 2,
+          "videoId": "pgvnNgMoVFs",
+          "title": "Classroom of the Elite - Episode 02",
+          "durationSec": 1441
+        },
+        {
+          "number": 3,
+          "videoId": "fr514YoeVuA",
+          "title": "Classroom of the Elite - Episode 03",
+          "durationSec": 1442
+        },
+        {
+          "number": 4,
+          "videoId": "ekGOMkzEsVk",
+          "title": "Classroom of the Elite - Episode 04",
+          "durationSec": 1441
+        },
+        {
+          "number": 5,
+          "videoId": "nfWrHCdBQu0",
+          "title": "Classroom of the Elite - Episode 05",
+          "durationSec": 1440
+        },
+        {
+          "number": 6,
+          "videoId": "Cxi3Lc4eW3U",
+          "title": "Classroom of the Elite - Episode 06",
+          "durationSec": 1441
+        },
+        {
+          "number": 7,
+          "videoId": "Ewclo0bValk",
+          "title": "Classroom of the Elite - Episode 07",
+          "durationSec": 1441
+        },
+        {
+          "number": 8,
+          "videoId": "cK8V3LSFvX0",
+          "title": "Classroom of the Elite - Episode 08",
+          "durationSec": 1441
+        },
+        {
+          "number": 9,
+          "videoId": "00qE5_C4qPM",
+          "title": "Classroom of the Elite - Episode 09",
+          "durationSec": 1441
+        },
+        {
+          "number": 10,
+          "videoId": "Q9oWQlC8G_s",
+          "title": "Classroom of the Elite - Episode 10",
+          "durationSec": 1441
+        },
+        {
+          "number": 11,
+          "videoId": "2mkDWrdybhA",
+          "title": "Classroom of the Elite - Episode 11",
+          "durationSec": 1441
+        },
+        {
+          "number": 12,
+          "videoId": "DzznLoRH7AM",
+          "title": "Classroom of the Elite - Episode 12",
+          "durationSec": 1441
+        },
+        {
+          "number": 13,
+          "videoId": "ZADXH92MBjU",
+          "title": "Classroom of the Elite Season 2 - Episode 13",
+          "durationSec": 1421
+        },
+        {
+          "number": 14,
+          "videoId": "bPFf1a4Ga5E",
+          "title": "Classroom of the Elite 4th Season - Episode 14",
+          "durationSec": 1421
+        },
+        {
+          "number": 15,
+          "videoId": "zjYYiHtlkNA",
+          "title": "Classroom of the Elite 4th Season - Episode 15",
+          "durationSec": 1421
+        },
+        {
+          "number": 16,
+          "videoId": "2v9pKBhulc0",
+          "title": "Classroom of the Elite 4th Season - Episode 16",
+          "durationSec": 1431
+        }
+      ]
+    }
+  ],
+  "episodes": []
+}

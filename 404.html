@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Mula Anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+  </div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell" style="align-items: center; justify-content: center; text-align: center; padding: 32px;">
+    <div style="font-family: var(--font-display); font-size: 5rem; font-weight: 700; color: var(--emerald); text-shadow: 0 0 36px rgba(46, 229, 138, 0.45); line-height: 1;">
+      404
+    </div>
+    <h1 style="font-family: var(--font-display); font-size: 1.6rem; margin-top: 12px;">Lost in the Anime Multiverse</h1>
+    <p style="color: var(--text-secondary); margin: 10px 0 24px; max-width: 400px;">
+      The page you're looking for doesn't exist on Mula Anime.
+    </p>
+    <a href="./index.html" class="btn-primary">Back to Mula Anime Home</a>
+  </main>
+
+  <script type="module">
+    import { initAmbientFX } from './js/effects.js';
+    initAmbientFX();
+  </script>
+</body>
+</html>

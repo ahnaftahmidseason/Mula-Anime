@@ -1,0 +1,90 @@
+{
+  "id": 176314,
+  "title": "Sasaki and Peeps Season 2",
+  "provider": "Muse Asia (Official)",
+  "totalEpisodes": 12,
+  "audioTracks": [
+    {
+      "lang": "ja",
+      "label": "Japanese",
+      "subIncluded": true,
+      "type": "youtube-episodes",
+      "playlistId": "PLUwUBJLa1IGY",
+      "episodes": [
+        {
+          "number": 13,
+          "videoId": "jV66wZSKuKw",
+          "title": "Sasaki and Peeps - Episode 13 (S2E01)",
+          "durationSec": 2841
+        },
+        {
+          "number": 14,
+          "videoId": "bmdWdEziC88",
+          "title": "Sasaki and Peeps - Episode 14 (S2E02)",
+          "durationSec": 1421
+        },
+        {
+          "number": 15,
+          "videoId": "zkVitC9dYiQ",
+          "title": "Sasaki and Peeps - Episode 15 (S2E03)",
+          "durationSec": 1421
+        },
+        {
+          "number": 16,
+          "videoId": "tJSUxQ5INrQ",
+          "title": "Sasaki and Peeps - Episode 16 (S2E04)",
+          "durationSec": 1421
+        },
+        {
+          "number": 17,
+          "videoId": "JhXG6gddJ-c",
+          "title": "Sasaki and Peeps - Episode 17 (S2E05)",
+          "durationSec": 1421
+        },
+        {
+          "number": 18,
+          "videoId": "x9a5p6h20t8",
+          "title": "Sasaki and Peeps - Episode 18 (S2E06)",
+          "durationSec": 1421
+        },
+        {
+          "number": 19,
+          "videoId": "PzmiAlYgtDE",
+          "title": "Sasaki and Peeps - Episode 19 (S2E07)",
+          "durationSec": 1421
+        },
+        {
+          "number": 20,
+          "videoId": "y_bZPhxNSKE",
+          "title": "Sasaki and Peeps - Episode 20 (S2E08)",
+          "durationSec": 1421
+        },
+        {
+          "number": 21,
+          "videoId": "LKNEqdq8cz8",
+          "title": "Sasaki and Peeps - Episode 21 (S2E09)",
+          "durationSec": 1421
+        },
+        {
+          "number": 22,
+          "videoId": "95yHseELNhU",
+          "title": "Sasaki and Peeps - Episode 22 (S2E10)",
+          "durationSec": 1420
+        },
+        {
+          "number": 23,
+          "videoId": "fdCI-diekTk",
+          "title": "Sasaki and Peeps - Episode 23 (S2E11)",
+          "durationSec": 1421
+        },
+        {
+          "number": 24,
+          "videoId": "ghB2taHY2Rs",
+          "title": "Sasaki and Peeps - Episode 24 (S2E12)",
+          "durationSec": 1421
+        }
+      ]
+    }
+  ],
+  "episodes": []
+}
