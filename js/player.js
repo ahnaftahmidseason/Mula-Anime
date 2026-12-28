@@ -10,8 +10,8 @@
 
 import { AnimeAPI } from './api.js';
 import { Storage } from './storage.js';
-import { initAmbientFX } from './effects.js?v=2.2';
-import { initMulaAI } from './mula-ai.js?v=2.2';
+import { initAmbientFX } from './effects.js?v=3.0';
+import { initMulaAI } from './mula-ai.js?v=3.0';
 import {
   ICONS,
   escapeHtml,

@@ -263,7 +263,7 @@
 
 .cf-controls-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 12px;
 }
@@ -348,6 +348,7 @@
   border-radius: 18px;
   background: rgba(13, 19, 26, 0.84);
   border: 1px solid rgba(var(--accent-rgb), 0.22);
+  scroll-margin-top: 90px;
 }
 
 .segmented-tabs {
@@ -1121,12 +1122,139 @@
   outline: none;
 }
 
+/* Instant Full-Archive Discovery Strip (20,000+ Anime: Latest -> Unknown -> Vintage) */
+.archive-quick-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.archive-quick-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd7e5;
+  background: rgba(14, 21, 29, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.18s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.archive-quick-btn:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.12);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.22);
+}
+
+.archive-quick-btn.primary {
+  color: var(--btn-ink);
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  border-color: var(--emerald-bright);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.36);
+}
+
+.archive-quick-btn.primary:hover {
+  color: var(--btn-ink);
+  filter: brightness(1.06);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.54);
+}
+
+.browse-count-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--emerald-bright);
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+  white-space: nowrap;
+}
+
 .pagination {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 38px;
+}
+
+.pagination-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 38px;
+  gap: 8px;
+}
+
+.load-more-btn {
+  padding: 11px 28px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--btn-ink);
+  background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald-mid) 100%);
+  box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.38);
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+}
+
+.load-more-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.58);
+}
+
+.load-more-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.page-jump-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 12px;
+  background: rgba(16, 22, 29, 0.88);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.page-jump-input {
+  width: 54px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(8, 12, 17, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+}
+
+.page-jump-input:focus {
+  border-color: var(--emerald);
+}
+
+.page-jump-go {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgba(var(--accent-rgb), 0.18);
+  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  color: var(--emerald-bright);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.page-jump-go:hover {
+  background: var(--emerald);
+  color: var(--btn-ink);
 }
 
 .page-btn {
@@ -2031,19 +2159,26 @@
     box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.14);
   }
   .ep-buckets-strip,
-  #top-genre-pills {
+  #top-genre-pills,
+  #archive-tab-pills,
+  .archive-quick-strip {
     flex-wrap: nowrap;
+    justify-content: flex-start;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: 4px;
   }
   .ep-buckets-strip::-webkit-scrollbar,
-  #top-genre-pills::-webkit-scrollbar {
+  #top-genre-pills::-webkit-scrollbar,
+  #archive-tab-pills::-webkit-scrollbar,
+  .archive-quick-strip::-webkit-scrollbar {
     display: none;
   }
   .ep-bucket-pill,
-  #top-genre-pills .cf-chip {
+  #top-genre-pills .cf-chip,
+  #archive-tab-pills .cf-chip,
+  .archive-quick-btn {
     flex-shrink: 0;
   }
   .hub-toolbar {

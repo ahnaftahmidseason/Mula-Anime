@@ -1,5 +1,7 @@
 // ==========================================================================
 // MULA ANIME — Application Configuration (Zero-Server, Zero API Key)
+// Full Live Archive (~20,000+ Anime: 1960s Vintage -> Latest 2026+,
+// Mega Popular -> Unknown Deep Cuts, TV + Movies + OVAs + ONAs + Specials)
 // ==========================================================================
 
 export const CONFIG = {
@@ -33,9 +35,12 @@ export const CONFIG = {
     'Adventure',
     'Comedy',
     'Drama',
+    'Ecchi',
     'Fantasy',
     'Horror',
+    'Mahou Shoujo',
     'Mecha',
+    'Music',
     'Mystery',
     'Psychological',
     'Romance',
@@ -45,6 +50,35 @@ export const CONFIG = {
     'Supernatural',
     'Thriller',
   ],
+  archiveTabs: [
+    { id: 'all', label: 'All Anime (20k+)', sort: 'POPULARITY_DESC' },
+    { id: 'latest', label: 'Latest (2025–26)', yearMin: 2025, statusIn: ['RELEASING', 'FINISHED'], countryOfOrigin: 'JP', sort: 'START_DATE_DESC' },
+    { id: 'hiddenGems', label: 'Hidden Gems', minScore: 75, popularityMin: 4000, popularityMax: 65000, formatIn: ['TV', 'MOVIE', 'OVA'], countryOfOrigin: 'JP', sort: 'SCORE_DESC' },
+    { id: 'obscure', label: 'Unknown / Rare', minScore: 66, popularityMin: 200, popularityMax: 12000, formatIn: ['TV', 'MOVIE', 'OVA', 'ONA'], countryOfOrigin: 'JP', sort: 'SCORE_DESC' },
+    { id: 'deepest', label: 'Ultra Unknown', popularityMin: 120, popularityMax: 3500, countryOfOrigin: 'JP', sort: 'POPULARITY' },
+    { id: '2010s', label: '2010s Era', yearMin: 2010, yearMax: 2019, countryOfOrigin: 'JP', sort: 'SCORE_DESC' },
+    { id: '2000s', label: '2000s Era', yearMin: 2000, yearMax: 2009, countryOfOrigin: 'JP', sort: 'SCORE_DESC' },
+    { id: '90s', label: '90s Retro', yearMin: 1990, yearMax: 1999, countryOfOrigin: 'JP', sort: 'SCORE_DESC' },
+    { id: 'vintage', label: '60s–80s Vintage', yearMin: 1960, yearMax: 1989, countryOfOrigin: 'JP', sort: 'SCORE_DESC' },
+    { id: 'ovas', label: 'OVAs & Specials', formatIn: ['OVA', 'ONA', 'SPECIAL'], countryOfOrigin: 'JP', sort: 'SCORE_DESC' },
+    { id: 'az', label: 'A → Z Directory', countryOfOrigin: 'JP', sort: 'TITLE_ROMAJI' },
+  ],
+  eraPresets: {
+    latest: { label: '2025–2026+ Latest', yearMin: 2025, yearMax: null },
+    '2020-2024': { label: '2020–2024', yearMin: 2020, yearMax: 2024 },
+    '2010-2019': { label: '2010–2019', yearMin: 2010, yearMax: 2019 },
+    '2000-2009': { label: '2000–2009', yearMin: 2000, yearMax: 2009 },
+    '1990-1999': { label: '1990–1999 (90s Retro)', yearMin: 1990, yearMax: 1999 },
+    '1980-1989': { label: '1980–1989 (80s Classic)', yearMin: 1980, yearMax: 1989 },
+    'before-1980': { label: 'Before 1980 (Vintage)', yearMin: 1950, yearMax: 1979 },
+  },
+  popularityTiers: {
+    mega: { label: 'Mega Popular (100k+)', popularityMin: 100000, popularityMax: null },
+    mid: { label: 'Mid-Tier / Cult (20k–100k)', popularityMin: 20000, popularityMax: 100000 },
+    hidden: { label: 'Hidden Gems (4k–65k)', popularityMin: 4000, popularityMax: 65000 },
+    obscure: { label: 'Unknown / Rare (<12k)', popularityMin: 150, popularityMax: 12000 },
+    underground: { label: 'Ultra Unknown (<3k)', popularityMin: 50, popularityMax: 3000 },
+  },
   episodeBuckets: [
     { id: '1-10', label: '1–10 Ep', shortLabel: '~10 Ep', min: 1, max: 10 },
     { id: '11-20', label: '11–20 Ep', shortLabel: '~20 Ep', min: 11, max: 20 },
@@ -62,9 +96,12 @@ export const CONFIG = {
     Adventure: 2,
     Comedy: 4,
     Drama: 8,
+    Ecchi: 9,
     Fantasy: 10,
     Horror: 14,
+    'Mahou Shoujo': 66,
     Mecha: 18,
+    Music: 19,
     Mystery: 7,
     Psychological: 40,
     Romance: 22,

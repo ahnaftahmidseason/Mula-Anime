@@ -522,15 +522,17 @@ export function initMulaAI({ onSelectAnime } = {}) {
     const isMovie = /(movie|movies|film|films|cinema|মুভি|সিনেমা|मूवी|映画|劇場版|영화|극장판|电影|剧场版|pel[ií]cula|filme|فيلم|фильм|phim lẻ|หนัง|มูฟวี่)/i.test(text);
     const isShort = /(short|12 ep|12 episode|1 season|mini|weekend|quick|ছোট|চোট|choto|शॉर्ट|短い|짧은|短篇|corto|corta|court|kurz|curto|قصير|коротк|kısa|pendek|ngắn|breve|สั้น)/i.test(text);
     const isLong = /(long|100 ep|50 ep|বড়|boro|長い|긴|长篇|largo|طويل|длинн)/i.test(text);
-    const isAiring = /(airing|ongoing|new|2025|2026|latest|trending|নতুন|ট্রেন্ডিং|新作|最新|신작|新番|nuevo|nouveau|جديد|новинк|yeni|terbaru|mới)/i.test(text);
-    const isHiddenGem = /(hidden|underrated|gem|obscure|লুকানো|隠れた名作|숨은 명작|冷门|joya oculta)/i.test(text);
+    const isAiring = /(airing|ongoing|new|2025|2026|2027|latest|trending|নতুন|notun|ট্রেন্ডিং|新作|最新|신작|新番|nuevo|nouveau|جديد|новинк|yeni|terbaru|mới)/i.test(text);
+    const isHiddenGem = /(hidden|underrated|gem|লুকানো|kom popular|কম পপুলার|隠れた名作|숨은 명작|冷门|joya oculta)/i.test(text);
+    const isObscure = /(unknown|obscure|rare|underground|unpopular|nobody knows|keu chene na|কেউ চেনে না|অজানা|অপরিচিত|kom porichito|unbekannt|desconocido|inconnu)/i.test(text);
+    const isClassic = /(old|retro|classic|vintage|purana|purano|পুরানো|পুরনো|90s|80s|70s|1990|1980|nostalgia|cl[aá]sico|klassiker|قديم|классик)/i.test(text);
     const isTop = /(best|top|masterpiece|greatest|highest|goat|সেরা|ভালো|sera|bhalo|valo|名作|おすすめ|神アニメ|명작|추천|神作|mejor|meilleur|beste|أفضل|лучш|en iyi|terbaik|hay nhất|ดีที่สุด)/i.test(text);
     const isMore = /^(more|show more|next|another|আরও|আরো|aro|aro dao|ar kichu|もっと|더|更多|m[aá]s|plus|mehr|المزيد|ещ[её]|daha fazla|lagi|thêm)$/i.test(text.trim());
     const isWatchlist = /(watchlist|my list|saved list|ওয়াচলিস্ট|マイリスト|위시리스트|mi lista|ma liste|قائمتي)/i.test(text);
     const isSurprise = /(surprise|random|anything|bored|সারপ্রাইজ|যেকোনো|jekono|ランダム|おまかせ|랜덤|아무거나|随机|sorpresa|aleatorio|hasard|zufall|عشوائي|случайн|sürpriz|acak|ngẫu nhiên|สุ่ม)/i.test(text);
     const simTarget = extractSimilarTarget(text);
 
-    return { genres, tags, isMovie, isShort, isLong, isAiring, isHiddenGem, isTop, isMore, isWatchlist, isSurprise, simTarget };
+    return { genres, tags, isMovie, isShort, isLong, isAiring, isHiddenGem, isObscure, isClassic, isTop, isMore, isWatchlist, isSurprise, simTarget };
   }
 
   async function handleQuery(rawText) {
@@ -557,6 +559,8 @@ export function initMulaAI({ onSelectAnime } = {}) {
         signals.isLong ||
         signals.isAiring ||
         signals.isHiddenGem ||
+        signals.isObscure ||
+        signals.isClassic ||
         signals.isTop ||
         signals.isMore ||
         signals.isWatchlist ||
@@ -632,10 +636,17 @@ export function initMulaAI({ onSelectAnime } = {}) {
       };
     }
 
-    // 3. Surprise / Random
+    // 3. Surprise / Random (draws across eras & popularity tiers — never same famous 20!)
     if (s.isSurprise) {
-      const randomPage = 1 + Math.floor(Math.random() * 8);
-      const cfg = { sort: 'SCORE_DESC', minScore: 76 };
+      const tiers = [
+        { countryOfOrigin: 'JP', minScore: 74, popularityMin: 3000, popularityMax: 65000, sort: 'SCORE_DESC', maxP: 20 },
+        { countryOfOrigin: 'JP', minScore: 67, popularityMin: 300, popularityMax: 15000, sort: 'SCORE_DESC', maxP: 20 },
+        { countryOfOrigin: 'JP', yearMin: 1975, yearMax: 2006, minScore: 72, sort: 'SCORE_DESC', maxP: 18 },
+        { countryOfOrigin: 'JP', yearMin: 2022, minScore: 70, sort: 'POPULARITY_DESC', maxP: 20 },
+      ];
+      const t = tiers[Math.floor(Math.random() * tiers.length)];
+      const randomPage = 1 + Math.floor(Math.random() * t.maxP);
+      const { maxP, ...cfg } = t;
       lastQueryConfig = cfg;
       lastPage = randomPage;
       const res = await AnimeAPI.browse({ ...cfg, page: randomPage, perPage: 12 });
@@ -643,7 +654,7 @@ export function initMulaAI({ onSelectAnime } = {}) {
       return {
         reply: pickLocalized('surprise', lang),
         items: picks,
-        chips: ['Surprise Me', 'Short 12 Ep Masterpiece'],
+        chips: ['Surprise Me', 'Unknown Rare Gems', '90s Classic Anime'],
       };
     }
 
@@ -665,23 +676,31 @@ export function initMulaAI({ onSelectAnime } = {}) {
       }
     }
 
-    // 5. Smart Genre / Tag / Format / Length Discovery
-    if (s.genres.length || s.tags.length || s.isMovie || s.isShort || s.isLong || s.isAiring || s.isHiddenGem || s.isTop) {
+    // 5. Smart Genre / Tag / Format / Era / Popularity / Length Discovery
+    if (s.genres.length || s.tags.length || s.isMovie || s.isShort || s.isLong || s.isAiring || s.isHiddenGem || s.isObscure || s.isClassic || s.isTop) {
       const cfg = {
         genres: s.genres.length ? s.genres.slice(0, 2) : null,
         tags: s.tags.length ? s.tags.slice(0, 1) : null,
         format: s.isMovie ? 'MOVIE' : null,
+        countryOfOrigin: s.isObscure || s.isHiddenGem || s.isClassic || s.isAiring ? 'JP' : null,
+        yearMin: s.isClassic ? 1965 : s.isAiring ? 2025 : null,
+        yearMax: s.isClassic ? 2005 : null,
+        popularityMin: s.isObscure ? 250 : s.isHiddenGem ? 4000 : null,
+        popularityMax: s.isObscure ? 12000 : s.isHiddenGem ? 65000 : null,
         status: s.isAiring && !s.isMovie ? 'RELEASING' : null,
         episodesMax: s.isShort && !s.isMovie ? 14 : null,
         episodesMin: s.isLong && !s.isMovie ? 24 : null,
-        sort: s.isTop || s.isHiddenGem ? 'SCORE_DESC' : s.isAiring ? 'TRENDING_DESC' : 'POPULARITY_DESC',
-        minScore: s.isHiddenGem ? 76 : null,
+        sort: s.isTop || s.isHiddenGem || s.isObscure || s.isClassic ? 'SCORE_DESC' : s.isAiring ? 'START_DATE_DESC' : 'POPULARITY_DESC',
+        minScore: s.isObscure ? 66 : s.isHiddenGem ? 75 : null,
       };
-      const startPage = s.isHiddenGem ? 3 : 1;
+      const startPage = s.isObscure || s.isHiddenGem ? 1 + Math.floor(Math.random() * 4) : 1;
       lastQueryConfig = cfg;
       lastPage = startPage;
 
       let res = await AnimeAPI.browse({ ...cfg, page: startPage, perPage: 4 });
+      if (!res.items.length && startPage > 1) {
+        res = await AnimeAPI.browse({ ...cfg, page: 1, perPage: 4 });
+      }
       if (!res.items.length && cfg.tags) {
         cfg.tags = null;
         res = await AnimeAPI.browse({ ...cfg, page: 1, perPage: 4 });
@@ -693,14 +712,17 @@ export function initMulaAI({ onSelectAnime } = {}) {
 
       if (res.items.length) {
         const labelParts = [...s.genres, ...s.tags];
+        if (s.isObscure) labelParts.push('Unknown / Rare');
+        else if (s.isHiddenGem) labelParts.push('Hidden Gems');
+        if (s.isClassic) labelParts.push('Retro Classics');
         if (s.isShort) labelParts.push('Short');
         if (s.isMovie) labelParts.push('Movies');
-        const label = labelParts.join(' • ') || (s.isAiring ? 'Trending' : 'Top Rated');
+        const label = labelParts.join(' • ') || (s.isAiring ? 'Latest 2025–26' : 'Top Rated');
 
         return {
           reply: pickLocalized('curated', lang, label),
           items: res.items,
-          chips: ['Show More', 'Surprise Me'],
+          chips: ['Show More', 'Unknown Rare Gems', 'Surprise Me'],
         };
       }
     }

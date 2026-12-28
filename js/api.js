@@ -1,8 +1,10 @@
 // ==========================================================================
-// MULA ANIME — Zero-API-Key Data Engine
-// - Instant static data/catalog.json + live AniList GraphQL API
-// - Chronological Franchise Timeline (Seasons + Movies in exact watch order)
-// - Smart Mula AI multi-genre/tag/similarity queries
+// MULA ANIME — Zero-API-Key Full-Archive Data Engine (~20,000+ Anime)
+// - Multi-era static data/catalog.json + live AniList GraphQL API
+// - Era/Decade (1950s-2026+), Popularity Tier (Mega Popular -> Ultra Unknown),
+//   Format (TV, Movie, OVA, ONA, Special, TV Short), A-Z & Shuffle Discovery
+// - Deep 4-Hop Chronological Franchise Tree (ALL Seasons, Movies, OVAs, Specials)
+// - True Universe Randomizer (never repeats the same 20 famous anime)
 // - Jikan v4 backup + real Filler/Canon episode lookup
 // ==========================================================================
 
@@ -127,10 +129,12 @@ function normalizeAniList(m) {
   };
 }
 
-// Build clean chronological Seasons & Movies list from 2-hop AniList relations
-function buildFranchiseTimeline(rootMedia) {
-  const allowedFormats = new Set(['TV', 'TV_SHORT', 'MOVIE', 'ONA', 'OVA']);
+// Build COMPLETE chronological Seasons, Movies, OVAs & Specials list (zero popularity cutoff!)
+function buildFranchiseTimeline(rootMedia, extraNodesById = new Map()) {
+  const allowedFormats = new Set(['TV', 'TV_SHORT', 'MOVIE', 'ONA', 'OVA', 'SPECIAL']);
+  const allowedRelations = new Set(['PREQUEL', 'SEQUEL', 'PARENT', 'SIDE_STORY', 'SPIN_OFF', 'ALTERNATIVE', 'SUMMARY']);
   const map = new Map();
+  const expanded = new Set();
 
   const addNode = (node) => {
     if (!node || !node.id || node.type !== 'ANIME') return;
@@ -141,22 +145,32 @@ function buildFranchiseTimeline(rootMedia) {
   };
 
   const walk = (media, depth) => {
-    if (!media || depth > 2) return;
-    const edges = media.relations?.edges || [];
+    if (!media || depth > 4 || expanded.has(media.id)) return;
+    expanded.add(media.id);
+
+    const hydrated = extraNodesById.get(media.id) || media;
+    const edges = hydrated.relations?.edges || media.relations?.edges || [];
+
     for (const edge of edges) {
       const rel = edge?.relationType;
       const node = edge?.node;
       if (!node || node.type !== 'ANIME' || !allowedFormats.has(node.format)) continue;
+      if (!allowedRelations.has(rel)) continue;
 
       const isMainline = rel === 'PREQUEL' || rel === 'SEQUEL';
-      const isMajorMovie =
-        (rel === 'SIDE_STORY' || rel === 'PARENT' || rel === 'ALTERNATIVE') &&
-        node.format === 'MOVIE' &&
-        (node.popularity || 0) >= 18000;
+      const isRelatedWork =
+        node.format === 'MOVIE' ||
+        node.format === 'OVA' ||
+        node.format === 'ONA' ||
+        node.format === 'SPECIAL' ||
+        rel === 'PARENT' ||
+        rel === 'SIDE_STORY' ||
+        rel === 'SPIN_OFF';
 
-      if (isMainline || isMajorMovie) {
+      if (isMainline || isRelatedWork) {
         addNode(node);
-        if (depth < 2 && isMainline) {
+        // Keep walking along mainline seasons/prequels/sequels so long franchises (5-10+ seasons) never truncate!
+        if (depth < 4 && (isMainline || rel === 'PARENT')) {
           walk(node, depth + 1);
         }
       }
@@ -168,11 +182,21 @@ function buildFranchiseTimeline(rootMedia) {
 
   if (map.size <= 1) return [];
 
-  const sorted = Array.from(map.values()).sort((a, b) => dateSortKey(a) - dateSortKey(b));
+  // Keep chronological order cleanly capped at 40 entries for super massive franchises like Conan/Pokemon
+  let sorted = Array.from(map.values()).sort((a, b) => dateSortKey(a) - dateSortKey(b));
+  if (sorted.length > 40) {
+    const curIdx = sorted.findIndex((x) => x.id === rootMedia.id);
+    const start = Math.max(0, Math.min(curIdx - 12, sorted.length - 40));
+    sorted = sorted.slice(start, start + 40);
+  }
 
   let seasonNum = 0;
   let movieNum = 0;
+  let ovaNum = 0;
+  let specialNum = 0;
   const totalMovies = sorted.filter((x) => x.format === 'MOVIE').length;
+  const totalOvas = sorted.filter((x) => x.format === 'OVA').length;
+  const totalSpecials = sorted.filter((x) => x.format === 'SPECIAL').length;
 
   return sorted.map((node) => {
     const title = node.title?.english || node.title?.romaji || 'Untitled';
@@ -183,9 +207,14 @@ function buildFranchiseTimeline(rootMedia) {
       movieNum += 1;
       kind = 'movie';
       label = totalMovies > 1 ? `Movie ${movieNum}` : 'Movie';
-    } else if (node.format === 'OVA' && (node.episodes || 0) < 6) {
+    } else if (node.format === 'OVA') {
+      ovaNum += 1;
       kind = 'ova';
-      label = 'OVA';
+      label = totalOvas > 1 ? `OVA ${ovaNum}` : 'OVA';
+    } else if (node.format === 'SPECIAL') {
+      specialNum += 1;
+      kind = 'ova';
+      label = totalSpecials > 1 ? `Special ${specialNum}` : 'Special';
     } else {
       seasonNum += 1;
       kind = 'season';
@@ -300,7 +329,7 @@ async function queryAniList(query, variables = {}) {
 export const AnimeAPI = {
   async getStaticCatalog() {
     if (!catalogPromise) {
-      catalogPromise = fetch(CONFIG.catalogPath)
+      catalogPromise = fetch(`${CONFIG.catalogPath}?v=3.0`)
         .then((res) => (res.ok ? res.json() : null))
         .catch(() => null);
     }
@@ -322,7 +351,7 @@ export const AnimeAPI = {
       return staticData;
     }
 
-    const cacheKey = 'home_live';
+    const cacheKey = 'home_live_v3';
     const cached = getCache(cacheKey);
     if (cached) return cached;
 
@@ -332,23 +361,43 @@ export const AnimeAPI = {
           trending: Page(page: 1, perPage: 15) {
             media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { ${MEDIA_FIELDS} }
           }
-          airing: Page(page: 1, perPage: 10) {
-            media(type: ANIME, status: RELEASING, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} }
+          latest: Page(page: 1, perPage: 15) {
+            media(type: ANIME, isAdult: false, countryOfOrigin: "JP", startDate_greater: 20250101, status_in: [RELEASING, FINISHED], format_in: [TV, MOVIE, OVA, ONA], sort: [START_DATE_DESC]) { ${MEDIA_FIELDS} }
           }
-          topRated: Page(page: 1, perPage: 10) {
+          airing: Page(page: 1, perPage: 15) {
+            media(type: ANIME, status: RELEASING, countryOfOrigin: "JP", sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} }
+          }
+          hiddenGems: Page(page: 1, perPage: 15) {
+            media(type: ANIME, isAdult: false, countryOfOrigin: "JP", averageScore_greater: 75, popularity_lesser: 65000, popularity_greater: 4500, format_in: [TV, MOVIE, OVA], sort: [SCORE_DESC]) { ${MEDIA_FIELDS} }
+          }
+          obscure: Page(page: 1, perPage: 15) {
+            media(type: ANIME, isAdult: false, countryOfOrigin: "JP", averageScore_greater: 67, popularity_lesser: 12000, popularity_greater: 350, format_in: [TV, MOVIE, OVA, ONA], sort: [SCORE_DESC]) { ${MEDIA_FIELDS} }
+          }
+          classics: Page(page: 1, perPage: 15) {
+            media(type: ANIME, isAdult: false, countryOfOrigin: "JP", startDate_greater: 19600101, startDate_lesser: 20050101, format_in: [TV, MOVIE, OVA], sort: [SCORE_DESC]) { ${MEDIA_FIELDS} }
+          }
+          topRated: Page(page: 1, perPage: 15) {
             media(type: ANIME, sort: SCORE_DESC, isAdult: false) { ${MEDIA_FIELDS} }
           }
-          movies: Page(page: 1, perPage: 10) {
-            media(type: ANIME, format: MOVIE, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} }
+          movies: Page(page: 1, perPage: 15) {
+            media(type: ANIME, format: MOVIE, countryOfOrigin: "JP", sort: SCORE_DESC, isAdult: false) { ${MEDIA_FIELDS} }
+          }
+          ovas: Page(page: 1, perPage: 15) {
+            media(type: ANIME, isAdult: false, countryOfOrigin: "JP", format_in: [OVA, ONA, SPECIAL], averageScore_greater: 71, sort: [SCORE_DESC]) { ${MEDIA_FIELDS} }
           }
         }
       `;
       const d = await queryAniList(q);
       const result = {
         trending: (d.trending?.media || []).map(normalizeAniList),
+        latest: (d.latest?.media || []).map(normalizeAniList),
         airing: (d.airing?.media || []).map(normalizeAniList),
+        hiddenGems: (d.hiddenGems?.media || []).map(normalizeAniList),
+        obscure: (d.obscure?.media || []).map(normalizeAniList),
+        classics: (d.classics?.media || []).map(normalizeAniList),
         topRated: (d.topRated?.media || []).map(normalizeAniList),
         movies: (d.movies?.media || []).map(normalizeAniList),
+        ovas: (d.ovas?.media || []).map(normalizeAniList),
       };
       setCache(cacheKey, result);
       return result;
@@ -358,9 +407,14 @@ export const AnimeAPI = {
       const items = (json.data || []).map(normalizeJikan);
       return {
         trending: items,
+        latest: items,
         airing: items,
+        hiddenGems: items,
+        obscure: items,
+        classics: items,
         topRated: items,
         movies: items.filter((a) => a.format === 'Movie'),
+        ovas: [],
       };
     }
   },
@@ -370,16 +424,49 @@ export const AnimeAPI = {
     genres = null,
     tags = null,
     format = null,
+    formatIn = null,
     status = null,
+    statusIn = null,
+    countryOfOrigin = null,
     sort = 'TRENDING_DESC',
     search = null,
     episodesMax = null,
     episodesMin = null,
     minScore = null,
+    yearMin = null,
+    yearMax = null,
+    popularityMin = null,
+    popularityMax = null,
     page = 1,
-    perPage = 20,
+    perPage = 30,
   } = {}) {
-    const cacheKey = `b_${genre || ''}_${(genres || []).join(',')}_${(tags || []).join(',')}_${format || ''}_${status || ''}_${sort}_${search || ''}_${episodesMax || ''}_${episodesMin || ''}_${minScore || ''}_${page}_${perPage}`;
+    // Clamp page safely within AniList's 5000-entry depth ceiling
+    const maxSafePage = Math.max(1, Math.floor(5000 / perPage));
+    const safePage = Math.max(1, Math.min(page, maxSafePage));
+
+    const cacheKey = [
+      'b3',
+      genre || '',
+      (genres || []).join(','),
+      (tags || []).join(','),
+      format || '',
+      (formatIn || []).join(','),
+      status || '',
+      (statusIn || []).join(','),
+      countryOfOrigin || '',
+      sort,
+      search || '',
+      episodesMax || '',
+      episodesMin || '',
+      minScore || '',
+      yearMin || '',
+      yearMax || '',
+      popularityMin || '',
+      popularityMax || '',
+      safePage,
+      perPage,
+    ].join('_');
+
     const cached = getCache(cacheKey);
     if (cached) return cached;
 
@@ -392,12 +479,19 @@ export const AnimeAPI = {
           $genreIn: [String],
           $tagIn: [String],
           $format: MediaFormat,
+          $formatIn: [MediaFormat],
           $status: MediaStatus,
+          $statusIn: [MediaStatus],
+          $countryOfOrigin: CountryCode,
           $sort: [MediaSort],
           $search: String,
           $epLess: Int,
           $epGreater: Int,
-          $scoreGreater: Int
+          $scoreGreater: Int,
+          $startGreater: FuzzyDateInt,
+          $startLess: FuzzyDateInt,
+          $popGreater: Int,
+          $popLess: Int
         ) {
           Page(page: $page, perPage: $perPage) {
             pageInfo { currentPage hasNextPage lastPage total }
@@ -408,12 +502,19 @@ export const AnimeAPI = {
               genre_in: $genreIn,
               tag_in: $tagIn,
               format: $format,
+              format_in: $formatIn,
               status: $status,
+              status_in: $statusIn,
+              countryOfOrigin: $countryOfOrigin,
               sort: $sort,
               search: $search,
               episodes_lesser: $epLess,
               episodes_greater: $epGreater,
-              averageScore_greater: $scoreGreater
+              averageScore_greater: $scoreGreater,
+              startDate_greater: $startGreater,
+              startDate_lesser: $startLess,
+              popularity_greater: $popGreater,
+              popularity_lesser: $popLess
             ) {
               ${MEDIA_FIELDS}
             }
@@ -421,24 +522,30 @@ export const AnimeAPI = {
         }
       `;
 
-      const variables = { page, perPage, sort: [sort] };
+      const variables = { page: safePage, perPage, sort: [sort] };
       if (genre) variables.genre = genre;
       if (Array.isArray(genres) && genres.length) variables.genreIn = genres;
       if (Array.isArray(tags) && tags.length) variables.tagIn = tags;
       if (format) variables.format = format;
+      if (Array.isArray(formatIn) && formatIn.length && !format) variables.formatIn = formatIn;
       if (status) variables.status = status;
+      if (Array.isArray(statusIn) && statusIn.length && !status) variables.statusIn = statusIn;
+      if (countryOfOrigin) variables.countryOfOrigin = countryOfOrigin;
       if (search && search.trim()) variables.search = search.trim();
       if (typeof episodesMax === 'number' && episodesMax > 0) variables.epLess = episodesMax + 1;
       if (typeof episodesMin === 'number' && episodesMin > 0) variables.epGreater = episodesMin - 1;
       if (minScore) variables.scoreGreater = minScore;
+      if (typeof yearMin === 'number' && yearMin > 0) variables.startGreater = (yearMin - 1) * 10000 + 1231;
+      if (typeof yearMax === 'number' && yearMax > 0) variables.startLess = (yearMax + 1) * 10000 + 101;
+      if (typeof popularityMin === 'number' && popularityMin > 0) variables.popGreater = popularityMin;
+      if (typeof popularityMax === 'number' && popularityMax > 0) variables.popLess = popularityMax;
 
       const data = await queryAniList(q, variables);
       let items = (data.Page?.media || []).map(normalizeAniList);
 
-      // For 500-1000+ ep range on page 1, also merge ongoing 1000+ legends (e.g. One Piece, Detective Conan)
-      // whose AniList `episodes` field is null while still airing!
+      // For 500-1000+ ep range on page 1, merge ongoing 1000+ legends whose AniList `episodes` is null while airing
       if (
-        page === 1 &&
+        safePage === 1 &&
         typeof episodesMin === 'number' &&
         episodesMin >= 500 &&
         !episodesMax &&
@@ -464,67 +571,73 @@ export const AnimeAPI = {
         }
       }
 
+      const rawPageInfo = data.Page?.pageInfo || { currentPage: safePage, hasNextPage: false, lastPage: safePage, total: items.length };
+      const cappedLastPage = Math.min(rawPageInfo.lastPage || safePage, maxSafePage);
       const out = {
         items,
-        pageInfo: data.Page?.pageInfo || { currentPage: page, hasNextPage: false, lastPage: page },
+        pageInfo: {
+          currentPage: safePage,
+          hasNextPage: Boolean(rawPageInfo.hasNextPage) && safePage < maxSafePage,
+          lastPage: cappedLastPage,
+          total: rawPageInfo.total || items.length,
+        },
       };
       setCache(cacheKey, out);
       return out;
     } catch {
-      try {
-        const params = new URLSearchParams({
-          page: String(page),
-          limit: String(Math.min(perPage, 25)),
-          sfw: 'true',
-        });
-        if (search) params.set('q', search);
-        if (format === 'MOVIE') params.set('type', 'movie');
-        if (format === 'TV') params.set('type', 'tv');
-        const g = genre || genres?.[0];
-        if (g && CONFIG.jikanGenreMap[g]) params.set('genres', String(CONFIG.jikanGenreMap[g]));
-        if (sort === 'SCORE_DESC') params.set('order_by', 'score');
-        else if (sort === 'POPULARITY_DESC') params.set('order_by', 'members');
-        params.set('sort', 'desc');
-
-        const res = await fetch(`${CONFIG.jikanEndpoint}/anime?${params.toString()}`);
-        if (!res.ok) throw new Error('Jikan failed');
-        const json = await res.json();
-        return {
-          items: (json.data || []).map(normalizeJikan),
-          pageInfo: {
-            currentPage: page,
-            hasNextPage: Boolean(json.pagination?.has_next_page),
-            lastPage: json.pagination?.last_visible_page || page,
-          },
-        };
-      } catch {
-        const staticData = await this.getStaticCatalog();
-        const poolMap = new Map();
-        ['trending', 'airing', 'topRated', 'movies'].forEach((k) => {
-          (staticData?.[k] || []).forEach((item) => poolMap.set(item.id, item));
-        });
-        let items = Array.from(poolMap.values());
-        if (genre) items = items.filter((a) => a.genres.includes(genre));
-        if (format) items = items.filter((a) => String(a.format).toUpperCase() === format);
-        if (search) {
-          const term = search.toLowerCase();
-          items = items.filter(
-            (a) =>
-              a.title.toLowerCase().includes(term) ||
-              a.genres.some((gn) => gn.toLowerCase().includes(term))
-          );
-        }
-        return {
-          items,
-          pageInfo: { currentPage: 1, hasNextPage: false, lastPage: 1 },
-        };
+      // Offline / network fallback across all 9 static catalog pools
+      const staticData = await this.getStaticCatalog();
+      const poolMap = new Map();
+      ['trending', 'latest', 'airing', 'hiddenGems', 'obscure', 'classics', 'topRated', 'movies', 'ovas'].forEach((k) => {
+        (staticData?.[k] || []).forEach((item) => poolMap.set(item.id, item));
+      });
+      let items = Array.from(poolMap.values());
+      if (genre) items = items.filter((a) => a.genres.includes(genre));
+      if (Array.isArray(genres) && genres.length) items = items.filter((a) => genres.every((g) => a.genres.includes(g)));
+      if (format) items = items.filter((a) => String(a.format).toUpperCase() === format);
+      if (Array.isArray(formatIn) && formatIn.length) items = items.filter((a) => formatIn.includes(String(a.format).toUpperCase()));
+      if (yearMin) items = items.filter((a) => (a.year || 0) >= yearMin);
+      if (yearMax) items = items.filter((a) => (a.year || 9999) <= yearMax);
+      if (popularityMax) items = items.filter((a) => (a.popularity || 0) <= popularityMax);
+      if (search) {
+        const term = search.toLowerCase();
+        items = items.filter(
+          (a) =>
+            a.title.toLowerCase().includes(term) ||
+            (a.romajiTitle || '').toLowerCase().includes(term) ||
+            a.genres.some((gn) => gn.toLowerCase().includes(term))
+        );
       }
+      return {
+        items,
+        pageInfo: { currentPage: 1, hasNextPage: false, lastPage: 1, total: items.length },
+      };
     }
   },
 
-  // Full Anime Details + 2-hop Chronological Franchise + Official Streaming Links
+  // True Universe Randomizer — picks across eras & popularity tiers so you never get the same 20 famous shows!
+  async getRandomAnime() {
+    const buckets = [
+      { countryOfOrigin: 'JP', minScore: 73, popularityMin: 3000, popularityMax: 60000, sort: 'SCORE_DESC', maxPage: 25 },
+      { countryOfOrigin: 'JP', minScore: 66, popularityMin: 300, popularityMax: 15000, sort: 'SCORE_DESC', maxPage: 25 },
+      { countryOfOrigin: 'JP', yearMin: 1975, yearMax: 2008, minScore: 70, sort: 'SCORE_DESC', maxPage: 20 },
+      { countryOfOrigin: 'JP', yearMin: 2020, minScore: 68, sort: 'POPULARITY_DESC', maxPage: 25 },
+      { countryOfOrigin: 'JP', formatIn: ['MOVIE', 'OVA'], minScore: 70, sort: 'SCORE_DESC', maxPage: 18 },
+      { countryOfOrigin: 'JP', minScore: 72, sort: 'POPULARITY_DESC', maxPage: 40 },
+    ];
+    const pickBucket = buckets[Math.floor(Math.random() * buckets.length)];
+    const page = 1 + Math.floor(Math.random() * pickBucket.maxPage);
+    const res = await this.browse({ ...pickBucket, page, perPage: 20 });
+    if (res.items.length) {
+      return res.items[Math.floor(Math.random() * res.items.length)];
+    }
+    const fallback = await this.browse({ sort: 'SCORE_DESC', page: 1 + Math.floor(Math.random() * 15), perPage: 20 });
+    return fallback.items[Math.floor(Math.random() * fallback.items.length)] || null;
+  },
+
+  // Full Anime Details + Deep 4-Hop Chronological Franchise (ALL Seasons, Movies, OVAs & Specials)
   async getDetails(id) {
-    const cacheKey = `details_v3_${id}`;
+    const cacheKey = `details_v4_${id}`;
     const cached = getCache(cacheKey);
     if (cached) return cached;
 
@@ -562,7 +675,7 @@ export const AnimeAPI = {
                 }
               }
             }
-            recommendations(perPage: 6, sort: RATING_DESC) {
+            recommendations(perPage: 8, sort: RATING_DESC) {
               nodes {
                 mediaRecommendation {
                   ${MEDIA_FIELDS}
@@ -574,8 +687,61 @@ export const AnimeAPI = {
       `;
       const data = await queryAniList(q, { id: Number(id) });
       if (data?.Media) {
-        const normalized = normalizeAniList(data.Media);
-        normalized.franchise = buildFranchiseTimeline(data.Media);
+        const root = data.Media;
+        // Collect depth-2 frontier IDs (prequels/sequels/parents not yet expanded) to expand massive franchises to 4 hops!
+        const depth1Ids = new Set([root.id]);
+        const frontierIds = new Set();
+        for (const e1 of root.relations?.edges || []) {
+          if (e1?.node?.id && e1.node.type === 'ANIME') {
+            depth1Ids.add(e1.node.id);
+            for (const e2 of e1.node.relations?.edges || []) {
+              const r2 = e2?.relationType;
+              const n2 = e2?.node;
+              if (n2?.id && n2.type === 'ANIME' && !depth1Ids.has(n2.id) && (r2 === 'PREQUEL' || r2 === 'SEQUEL' || r2 === 'PARENT')) {
+                frontierIds.add(n2.id);
+              }
+            }
+          }
+        }
+
+        const extraNodesById = new Map();
+        if (frontierIds.size > 0) {
+          try {
+            const ids = Array.from(frontierIds).slice(0, 14);
+            const deepQ = `
+              query ExpandFranchise($ids: [Int]) {
+                Page(page: 1, perPage: 16) {
+                  media(id_in: $ids, type: ANIME) {
+                    ${REL_NODE_FIELDS}
+                    relations {
+                      edges {
+                        relationType
+                        node {
+                          ${REL_NODE_FIELDS}
+                          relations {
+                            edges {
+                              relationType
+                              node { ${REL_NODE_FIELDS} }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+            const deepData = await queryAniList(deepQ, { ids });
+            for (const node of deepData?.Page?.media || []) {
+              if (node?.id) extraNodesById.set(node.id, node);
+            }
+          } catch {
+            // Non-critical extra hops
+          }
+        }
+
+        const normalized = normalizeAniList(root);
+        normalized.franchise = buildFranchiseTimeline(root, extraNodesById);
         setCache(cacheKey, normalized);
         return normalized;
       }
@@ -589,7 +755,7 @@ export const AnimeAPI = {
 
     const staticData = await this.getStaticCatalog();
     if (staticData) {
-      for (const key of ['trending', 'airing', 'topRated', 'movies']) {
+      for (const key of ['trending', 'latest', 'airing', 'hiddenGems', 'obscure', 'classics', 'topRated', 'movies', 'ovas']) {
         const match = (staticData[key] || []).find((a) => String(a.id) === String(id));
         if (match) return match;
       }
@@ -645,7 +811,7 @@ export const AnimeAPI = {
 
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 7000);
+      const timeout = setTimeout(() => controller.abort(), 5000);
       const res = await fetch(`${CONFIG.jikanEndpoint}/anime/${malId}/episodes?page=${page}`, {
         signal: controller.signal,
       });

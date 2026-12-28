@@ -23,10 +23,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <!-- Styles -->
-  <link rel="stylesheet" href="./css/theme.css?v=2.2" />
-  <link rel="stylesheet" href="./css/layout.css?v=2.2" />
-  <link rel="stylesheet" href="./css/components.css?v=2.2" />
-  <link rel="stylesheet" href="./css/mula-ai.css?v=2.2" />
+  <link rel="stylesheet" href="./css/theme.css?v=3.0" />
+  <link rel="stylesheet" href="./css/layout.css?v=3.0" />
+  <link rel="stylesheet" href="./css/components.css?v=3.0" />
+  <link rel="stylesheet" href="./css/mula-ai.css?v=3.0" />
 </head>
 <body class="has-mobile-nav">
   <!-- Atmospheric Dark Space & Ambient Theme Aurora -->
@@ -49,6 +49,7 @@
         <div class="header-right">
           <nav class="main-nav" aria-label="Primary Navigation">
             <a href="#home" class="nav-link active" data-nav="home">Home</a>
+            <a href="#archive" class="nav-link" data-nav="archive">All Anime</a>
             <a href="#series" class="nav-link" data-nav="series">Series</a>
             <a href="#movies" class="nav-link" data-nav="movies">Movies</a>
             <a href="#top-rated" class="nav-link" data-nav="topRated">Top Rated</a>
@@ -102,7 +103,7 @@
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Search anime, movies, or combine categories..."
+                placeholder="Search 20,000+ anime, movies, OVAs, retro or obscure..."
                 autocomplete="off"
                 aria-label="Search anime, movies, or genres"
               />
@@ -166,6 +167,32 @@
                   <option value="MOVIE">Movie</option>
                   <option value="OVA">OVA</option>
                   <option value="ONA">ONA</option>
+                  <option value="SPECIAL">Special</option>
+                  <option value="TV_SHORT">TV Short</option>
+                </select>
+              </div>
+              <div>
+                <div class="cf-label">Era / Decade</div>
+                <select class="cf-select" id="cf-era">
+                  <option value="">Any Era (1950–2026+)</option>
+                  <option value="latest">2025–2026+ Latest</option>
+                  <option value="2020-2024">2020–2024</option>
+                  <option value="2010-2019">2010–2019</option>
+                  <option value="2000-2009">2000–2009</option>
+                  <option value="1990-1999">1990–1999 (90s Retro)</option>
+                  <option value="1980-1989">1980–1989 (80s Classic)</option>
+                  <option value="before-1980">Before 1980 (Vintage)</option>
+                </select>
+              </div>
+              <div>
+                <div class="cf-label">Popularity Tier</div>
+                <select class="cf-select" id="cf-popularity">
+                  <option value="">All (Unknown → Popular)</option>
+                  <option value="mega">Mega Popular (100k+)</option>
+                  <option value="mid">Mid-Tier / Cult (20k–100k)</option>
+                  <option value="hidden">Hidden Gems (4k–65k)</option>
+                  <option value="obscure">Unknown / Rare (&lt;12k)</option>
+                  <option value="underground">Ultra Unknown (&lt;3k)</option>
                 </select>
               </div>
               <div>
@@ -181,6 +208,7 @@
                 <div class="cf-label">Min Rating</div>
                 <select class="cf-select" id="cf-score">
                   <option value="">Any Rating</option>
+                  <option value="65">★ 6.5+</option>
                   <option value="70">★ 7.0+</option>
                   <option value="75">★ 7.5+</option>
                   <option value="80">★ 8.0+</option>
@@ -207,9 +235,21 @@
             <span class="categories-label">Popular Categories</span>
             <div class="category-pills" id="category-pills" role="group" aria-label="Popular anime categories"></div>
           </div>
+
+          <!-- Instant Full-Archive Discovery Strip (20,000+ Anime: Latest -> Unknown -> Vintage) -->
+          <div class="archive-quick-strip" id="archive-quick-strip" role="group" aria-label="Explore full anime archive">
+            <button type="button" class="archive-quick-btn primary" data-open-archive="all">✦ All 20,000+ Anime</button>
+            <button type="button" class="archive-quick-btn" data-open-archive="latest">Latest 2025–26</button>
+            <button type="button" class="archive-quick-btn" data-open-archive="hiddenGems">Hidden Gems</button>
+            <button type="button" class="archive-quick-btn" data-open-archive="obscure">Unknown / Rare</button>
+            <button type="button" class="archive-quick-btn" data-open-archive="90s">90s Retro</button>
+            <button type="button" class="archive-quick-btn" data-open-archive="vintage">60s–80s Classics</button>
+            <button type="button" class="archive-quick-btn" data-open-archive="ovas">OVAs &amp; Specials</button>
+            <button type="button" class="archive-quick-btn" data-open-archive="az">A → Z</button>
+          </div>
         </section>
 
-        <!-- Home Feed Sections -->
+        <!-- Home Feed Sections (Deduplicated across eras & popularity tiers — zero repeated famous rows!) -->
         <div id="home-sections">
           <!-- Continue Watching (auto-visible when history exists) -->
           <section class="content-section hidden" id="continue-section">
@@ -222,13 +262,25 @@
           <!-- Trending Anime -->
           <section class="content-section">
             <div class="section-header">
-              <h2 class="section-title">Trending Anime<span class="section-dot"></span></h2>
+              <h2 class="section-title">Trending Now<span class="section-dot"></span></h2>
               <button type="button" class="view-all-btn" data-view-all="trending">
                 <span>View All</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
             </div>
             <div class="anime-grid" id="trending-grid"></div>
+          </section>
+
+          <!-- Latest Releases (2025-2026+) -->
+          <section class="content-section">
+            <div class="section-header">
+              <h2 class="section-title">Latest Releases (2025–2026)<span class="section-dot"></span></h2>
+              <button type="button" class="view-all-btn" data-view-all="latest">
+                <span>Explore Latest</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="anime-grid" id="latest-grid"></div>
           </section>
 
           <!-- Official Free Full Episodes -->
@@ -255,28 +307,40 @@
             <div class="ep-buckets-strip" id="home-ep-buckets"></div>
           </section>
 
-          <!-- Currently Airing -->
+          <!-- Hidden Gems & Underrated -->
           <section class="content-section">
             <div class="section-header">
-              <h2 class="section-title">Currently Airing<span class="section-dot"></span></h2>
-              <button type="button" class="view-all-btn" data-view-all="airing">
-                <span>View All</span>
+              <h2 class="section-title">Hidden Gems &amp; Underrated<span class="section-dot"></span></h2>
+              <button type="button" class="view-all-btn" data-view-all="hiddenGems">
+                <span>Explore Gems</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
             </div>
-            <div class="anime-grid" id="airing-grid"></div>
+            <div class="anime-grid" id="hidden-gems-grid"></div>
           </section>
 
-          <!-- Top Rated -->
+          <!-- Unknown & Deep Cuts (Obscure Anime Almost Nobody Knows) -->
           <section class="content-section">
             <div class="section-header">
-              <h2 class="section-title">Top Rated<span class="section-dot"></span></h2>
-              <button type="button" class="view-all-btn" data-view-all="topRated">
-                <span>Top Rated Hub</span>
+              <h2 class="section-title">Unknown &amp; Deep Cuts<span class="section-dot"></span></h2>
+              <button type="button" class="view-all-btn" data-view-all="obscure">
+                <span>Explore Rare</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
             </div>
-            <div class="anime-grid" id="top-rated-grid"></div>
+            <div class="anime-grid" id="obscure-grid"></div>
+          </section>
+
+          <!-- Retro & Classic Legends (1960s - 2004) -->
+          <section class="content-section">
+            <div class="section-header">
+              <h2 class="section-title">Retro &amp; Classic Legends (1960s–2004)<span class="section-dot"></span></h2>
+              <button type="button" class="view-all-btn" data-view-all="classics">
+                <span>Explore Retro</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="anime-grid" id="classics-grid"></div>
           </section>
 
           <!-- Anime Movies -->
@@ -290,30 +354,54 @@
             </div>
             <div class="anime-grid" id="movies-grid"></div>
           </section>
+
+          <!-- OVAs, ONAs & Specials -->
+          <section class="content-section">
+            <div class="section-header">
+              <h2 class="section-title">OVAs, ONAs &amp; Specials<span class="section-dot"></span></h2>
+              <button type="button" class="view-all-btn" data-view-all="ovas">
+                <span>Explore OVAs</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="anime-grid" id="ovas-grid"></div>
+          </section>
         </div>
 
-        <!-- Filtered / Category / Top Rated Hub / Episode Explorer / Search / Watchlist View -->
+        <!-- Filtered / Full Archive / Category / Top Rated Hub / Episode Explorer / Search / Watchlist View -->
         <section class="content-section hidden" id="browse-section">
           <div class="browse-bar">
-            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
               <button type="button" class="back-pill" id="browse-back-btn">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
                 <span>Back</span>
               </button>
               <h2 class="section-title" id="browse-title">Browse<span class="section-dot"></span></h2>
+              <span class="browse-count-badge hidden" id="browse-count-badge"></span>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="back-pill hidden" id="watchlist-pick-btn">
                 <span>🎲 Pick One For Me</span>
+              </button>
+              <button type="button" class="back-pill shuffle-btn" id="browse-shuffle-btn" title="Jump to a fresh random page so you never see the same shows">
+                <span>🎲 Shuffle</span>
               </button>
               <select class="sort-select" id="browse-sort" aria-label="Sort anime">
                 <option value="TRENDING_DESC">Sort: Trending</option>
                 <option value="POPULARITY_DESC">Sort: Most Popular</option>
                 <option value="SCORE_DESC">Sort: Highest Rated</option>
-                <option value="START_DATE_DESC">Sort: Newest</option>
+                <option value="START_DATE_DESC">Sort: Latest / Newest</option>
+                <option value="START_DATE">Sort: Oldest / Retro First</option>
+                <option value="POPULARITY">Sort: Unknown / Least Popular</option>
+                <option value="TITLE_ROMAJI">Sort: A → Z Alphabetical</option>
               </select>
             </div>
+          </div>
+
+          <!-- All Anime Archive Hub Bar (1960s -> 2026+, Unknown -> Popular, OVAs, A-Z) -->
+          <div class="hub-toolbar hidden" id="archive-hub-bar">
+            <div class="cf-pills" id="archive-tab-pills"></div>
           </div>
 
           <!-- Top Rated Hub Controls (All / Top Series / Top Movies + Category Chips) -->
@@ -357,6 +445,7 @@
         </div>
         <div class="footer-links">
           <a href="./index.html" class="footer-link">Home</a>
+          <a href="#archive" class="footer-link" data-nav="archive">All 20,000+ Anime</a>
           <a href="#series" class="footer-link" data-nav="series">Series</a>
           <a href="#movies" class="footer-link" data-nav="movies">Movies</a>
           <a href="#top-rated" class="footer-link" data-nav="topRated">Top Rated</a>
@@ -372,17 +461,17 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
         <span>Home</span>
       </button>
-      <button type="button" class="mobile-nav-btn" data-mobile-nav="topRated">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>Top</span>
+      <button type="button" class="mobile-nav-btn" data-mobile-nav="archive">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>Explore</span>
       </button>
       <button type="button" class="mobile-nav-btn mobile-ai-btn" id="mobile-mula-ai-btn" data-open-mula-ai aria-label="Open Mula AI">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2z"/></svg>
         <span>Mula AI</span>
       </button>
-      <button type="button" class="mobile-nav-btn" data-mobile-nav="episodes">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
-        <span>Episodes</span>
+      <button type="button" class="mobile-nav-btn" data-mobile-nav="topRated">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Top</span>
       </button>
       <button type="button" class="mobile-nav-btn" data-mobile-nav="watchlist">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
@@ -391,6 +480,6 @@
     </nav>
   </div>
 
-  <script type="module" src="./js/home.js?v=2.2"></script>
+  <script type="module" src="./js/home.js?v=3.0"></script>
 </body>
 </html>

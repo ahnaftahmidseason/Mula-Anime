@@ -28,10 +28,16 @@ export function formatCardMeta(anime) {
   if (genres.length) parts.push(...genres);
   if (anime.format === 'MOVIE') {
     parts.push(anime.year ? `Movie • ${anime.year}` : 'Movie');
-  } else if (anime.episodes) {
-    parts.push(`Ep ${anime.episodes}`);
-  } else if (anime.status === 'RELEASING') {
-    parts.push('Airing');
+  } else {
+    if (anime.format === 'OVA' || anime.format === 'ONA' || anime.format === 'SPECIAL') {
+      parts.push(anime.format);
+    }
+    if (anime.year) parts.push(String(anime.year));
+    if (anime.episodes) {
+      parts.push(`Ep ${anime.episodes}`);
+    } else if (anime.status === 'RELEASING') {
+      parts.push('Airing');
+    }
   }
   return parts.join(' • ') || anime.format || 'Anime';
 }
@@ -199,7 +205,7 @@ export function createSeasonPicker(franchise, currentId, onPick) {
   trigger.className = 'season-trigger';
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
-  trigger.innerHTML = `<span>${escapeHtml(activeItem.label)}</span>${ICONS.chevronDown}`;
+  trigger.innerHTML = `<span>${escapeHtml(activeItem.label)}</span><span style="opacity:0.72;font-size:0.75rem;margin-left:3px;">(${franchise.length})</span>${ICONS.chevronDown}`;
 
   const menu = document.createElement('div');
   menu.className = 'season-menu hidden';
