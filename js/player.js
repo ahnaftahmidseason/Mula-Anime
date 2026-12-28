@@ -313,11 +313,62 @@ function syncSubToggleBtn() {
       : 'Subtitles: OFF';
 }
 
+function updatePlayerSeoMeta() {
+  if (!anime) return;
+  const pageTitle = `Watch ${anime.title} Episode ${currentEp} — Mula Anime`;
+  const rawDesc = (anime.description || '').replace(/\s+/g, ' ').trim();
+  const shortDesc = rawDesc
+    ? `${rawDesc.slice(0, 145)}${rawDesc.length > 145 ? '...' : ''}`
+    : `Watch ${anime.title} Episode ${currentEp} with Sub & Dub, complete seasons, movies, and episode guide on Mula Anime.`;
+  const canonicalUrl = `https://ahnaftahmidseason.github.io/Mula-Anime/player.html?id=${encodeURIComponent(anime.id)}&ep=${encodeURIComponent(currentEp)}`;
+
+  document.title = pageTitle;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', shortDesc);
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', pageTitle);
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', shortDesc);
+  if (anime.poster) {
+    document.querySelector('meta[property="og:image"]')?.setAttribute('content', anime.poster);
+  }
+  document.getElementById('canonical-link')?.setAttribute('href', canonicalUrl);
+
+  // Inject structured TVSeries / Movie JSON-LD for Google Rich Results
+  const schemaId = 'mula-anime-watch-ld';
+  let ld = document.getElementById(schemaId);
+  if (!ld) {
+    ld = document.createElement('script');
+    ld.id = schemaId;
+    ld.type = 'application/ld+json';
+    document.head.appendChild(ld);
+  }
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': anime.format === 'MOVIE' ? 'Movie' : 'TVSeries',
+    name: anime.title,
+    url: canonicalUrl,
+    image: anime.poster || 'https://ahnaftahmidseason.github.io/Mula-Anime/assets/og-banner.png',
+    description: shortDesc,
+    genre: anime.genres || [],
+    datePublished: anime.year ? String(anime.year) : undefined,
+    numberOfEpisodes: anime.episodes || undefined,
+    aggregateRating: anime.rating10
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: anime.rating10,
+          bestRating: 10,
+          worstRating: 1,
+          ratingCount: Math.max(100, anime.popularity || 100),
+        }
+      : undefined,
+  };
+  ld.textContent = JSON.stringify(schema);
+}
+
 function renderAnimeInfo() {
   els.poster.src = anime.poster || '';
   els.poster.alt = anime.title;
   els.title.textContent = anime.title;
   els.desc.textContent = anime.description || 'No synopsis available.';
+  updatePlayerSeoMeta();
 
   const rating = formatRating(anime);
   const countdown = anime.nextAiring?.airingAt ? formatCountdown(anime.nextAiring.airingAt) : null;

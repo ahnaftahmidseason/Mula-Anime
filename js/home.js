@@ -149,7 +149,16 @@ function init() {
     onSelectAnime: (anime) => handleOpenDetails(anime),
   });
 
-  loadHome();
+  // Support Google Sitelinks SearchBox / direct query links (?q=naruto)
+  const initialQuery = new URLSearchParams(window.location.search).get('q')?.trim();
+  if (initialQuery && els.searchInput) {
+    els.searchInput.value = initialQuery;
+    els.searchClear?.classList.remove('hidden');
+    runFullSearch(initialQuery);
+    loadHome();
+  } else {
+    loadHome();
+  }
 }
 
 function bindScrollHeader() {
@@ -851,6 +860,7 @@ function bindNavigation() {
 function switchToHome() {
   state.view = 'home';
   syncNavState('home');
+  document.title = 'Mula Anime — Watch Free Anime & Explore 20,000+ Series, Movies & OVAs';
   els.browseSection.classList.add('hidden');
   els.homeSections.classList.remove('hidden');
   renderContinueWatching();
@@ -1032,6 +1042,7 @@ function openBrowse(config) {
   els.homeSections.classList.add('hidden');
   els.browseSection.classList.remove('hidden');
   els.browseTitle.innerHTML = `${escapeHtml(config.title)}<span class="section-dot"></span>`;
+  document.title = `${config.title} — Mula Anime`;
 
   const isArchive = state.view === 'archive';
   const isTopHub = state.view === 'topRated';

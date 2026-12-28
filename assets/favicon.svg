@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d171c"/>
+      <stop offset="100%" stop-color="#06090d"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="28" y1="8" x2="50" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5ff7ac"/>
+      <stop offset="100%" stop-color="#19b968"/>
+    </linearGradient>
+    <linearGradient id="body" x1="16" y1="54" x2="46" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d2e6de"/>
+      <stop offset="55%" stop-color="#f3fbf7"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#2ee58a" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M37 24c0-8 5-14 13-15-1 8-5 14-13 15z" fill="url(#leaf)"/>
+  <path d="M33.5 22.5c-2.5-7.5 0-14 5.5-17 2.2 6.2.4 13-5.5 17z" fill="#2ee58a"/>
+  <path d="M40 27c6-4.5 13.5-5 17.5-1.5-5 4.8-12 5.4-17.5 1.5z" fill="#22c975"/>
+  <path d="M39.5 24.5c3.5 3.6 3.1 10.8-2.2 17.4-5.5 6.8-15.2 12.6-23.8 14.2-1.6.3-2.9-1-2.4-2.6 2.5-8.2 8-18.3 14.5-24.9 5.8-5.9 11-7.4 13.9-4.1z" fill="url(#body)"/>
+</svg>
