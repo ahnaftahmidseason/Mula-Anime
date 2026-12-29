@@ -345,7 +345,7 @@ function updatePlayerSeoMeta() {
     '@type': anime.format === 'MOVIE' ? 'Movie' : 'TVSeries',
     name: anime.title,
     url: canonicalUrl,
-    image: anime.poster || 'https://ahnaftahmidseason.github.io/Mula-Anime/assets/og-banner.png',
+    image: anime.poster || 'https://ahnaftahmidseason.github.io/Mula-Anime/assets/mula-anime-thumb.png',
     description: shortDesc,
     genre: anime.genres || [],
     datePublished: anime.year ? String(anime.year) : undefined,

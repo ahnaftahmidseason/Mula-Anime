@@ -860,7 +860,7 @@ function bindNavigation() {
 function switchToHome() {
   state.view = 'home';
   syncNavState('home');
-  document.title = 'Mula Anime — Watch Free Anime & Explore 20,000+ Series, Movies & OVAs';
+  document.title = 'Mula Anime: Watch Free Anime & Explore 20,000+ Series & Movies';
   els.browseSection.classList.add('hidden');
   els.homeSections.classList.remove('hidden');
   renderContinueWatching();
